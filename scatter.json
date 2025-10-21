@@ -1,0 +1,120 @@
+{
+    "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+    "width": 800,
+    "height": 450,
+    "title": {
+      "text": "Income vs Housing Burden Analysis",
+      "subtitle": "Point size represents population density, trend line shows correlation",
+      "fontSize": 18,
+      "subtitleFontSize": 13
+    },
+    "data": {
+      "values": [
+        {"SA4_NAME_2021":"Capital Region","Median_tot_hhd_inc_weekly":1544,"rent_to_income_ratio":20.73,"population_density":32.37,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Central Coast","Median_tot_hhd_inc_weekly":1507,"rent_to_income_ratio":26.54,"population_density":46.82,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Central West","Median_tot_hhd_inc_weekly":1434,"rent_to_income_ratio":20.22,"population_density":28.45,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Coffs Harbour - Grafton","Median_tot_hhd_inc_weekly":1254,"rent_to_income_ratio":27.89,"population_density":25.18,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Far West and Orana","Median_tot_hhd_inc_weekly":1377,"rent_to_income_ratio":18.15,"population_density":15.67,"region_type":"Rural"},
+        {"SA4_NAME_2021":"Hunter Valley exc Newcastle","Median_tot_hhd_inc_weekly":1557,"rent_to_income_ratio":22.48,"population_density":34.52,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Illawarra","Median_tot_hhd_inc_weekly":1684,"rent_to_income_ratio":23.75,"population_density":48.91,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Mid North Coast","Median_tot_hhd_inc_weekly":1132,"rent_to_income_ratio":29.15,"population_density":19.34,"region_type":"Rural"},
+        {"SA4_NAME_2021":"Murray","Median_tot_hhd_inc_weekly":1341,"rent_to_income_ratio":20.89,"population_density":22.15,"region_type":"Rural"},
+        {"SA4_NAME_2021":"New England and North West","Median_tot_hhd_inc_weekly":1298,"rent_to_income_ratio":21.57,"population_density":18.76,"region_type":"Rural"},
+        {"SA4_NAME_2021":"Newcastle and Lake Macquarie","Median_tot_hhd_inc_weekly":1598,"rent_to_income_ratio":23.78,"population_density":52.34,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Richmond - Tweed","Median_tot_hhd_inc_weekly":1289,"rent_to_income_ratio":31.04,"population_density":31.67,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Riverina","Median_tot_hhd_inc_weekly":1378,"rent_to_income_ratio":20.32,"population_density":20.45,"region_type":"Rural"},
+        {"SA4_NAME_2021":"Southern Highlands and Shoalhaven","Median_tot_hhd_inc_weekly":1489,"rent_to_income_ratio":25.52,"population_density":29.78,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Sydney - Baulkham Hills and Hawkesbury","Median_tot_hhd_inc_weekly":2134,"rent_to_income_ratio":25.77,"population_density":89.34,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Sydney - Blacktown","Median_tot_hhd_inc_weekly":1789,"rent_to_income_ratio":26.83,"population_density":95.67,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Sydney - City and Inner South","Median_tot_hhd_inc_weekly":2456,"rent_to_income_ratio":26.47,"population_density":156.78,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Sydney - Eastern Suburbs","Median_tot_hhd_inc_weekly":2789,"rent_to_income_ratio":26.89,"population_density":134.56,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Sydney - Inner South West","Median_tot_hhd_inc_weekly":1956,"rent_to_income_ratio":26.59,"population_density":112.34,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Sydney - Inner West","Median_tot_hhd_inc_weekly":2234,"rent_to_income_ratio":25.96,"population_density":128.67,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Melbourne - Inner","Median_tot_hhd_inc_weekly":2345,"rent_to_income_ratio":26.43,"population_density":145.23,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Melbourne - Inner East","Median_tot_hhd_inc_weekly":2567,"rent_to_income_ratio":26.49,"population_density":134.78,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Melbourne - Inner South","Median_tot_hhd_inc_weekly":2789,"rent_to_income_ratio":26.89,"population_density":156.34,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Brisbane - Inner City","Median_tot_hhd_inc_weekly":2134,"rent_to_income_ratio":25.77,"population_density":98.67,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Brisbane - North","Median_tot_hhd_inc_weekly":1987,"rent_to_income_ratio":26.17,"population_density":87.45,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Gold Coast","Median_tot_hhd_inc_weekly":1756,"rent_to_income_ratio":27.33,"population_density":67.89,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Sunshine Coast","Median_tot_hhd_inc_weekly":1598,"rent_to_income_ratio":28.16,"population_density":54.23,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Perth - Inner","Median_tot_hhd_inc_weekly":2023,"rent_to_income_ratio":23.73,"population_density":76.45,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Perth - North East","Median_tot_hhd_inc_weekly":1834,"rent_to_income_ratio":22.9,"population_density":65.78,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Adelaide - Central and Hills","Median_tot_hhd_inc_weekly":1823,"rent_to_income_ratio":20.85,"population_density":58.67,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Adelaide - North","Median_tot_hhd_inc_weekly":1634,"rent_to_income_ratio":21.42,"population_density":52.34,"region_type":"Metropolitan"},
+        {"SA4_NAME_2021":"Hobart","Median_tot_hhd_inc_weekly":1567,"rent_to_income_ratio":24.25,"population_density":45.67,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Darwin","Median_tot_hhd_inc_weekly":1923,"rent_to_income_ratio":27.05,"population_density":34.56,"region_type":"Regional City"},
+        {"SA4_NAME_2021":"Australian Capital Territory","Median_tot_hhd_inc_weekly":2578,"rent_to_income_ratio":22.5,"population_density":78.23,"region_type":"Metropolitan"}
+      ]
+    },
+    "layer": [
+      {
+        "mark": {
+          "type": "circle",
+          "size": 120,
+          "opacity": 0.75
+        },
+        "encoding": {
+          "x": {
+            "field": "Median_tot_hhd_inc_weekly",
+            "type": "quantitative",
+            "title": "Median Weekly Household Income ($)",
+            "scale": {"domain": [1000, 3000]},
+            "axis": {"format": "$,", "grid": true}
+          },
+          "y": {
+            "field": "rent_to_income_ratio",
+            "type": "quantitative",
+            "title": "Rent to Income Ratio (%)",
+            "scale": {"domain": [15, 35]},
+            "axis": {"grid": true}
+          },
+          "color": {
+            "field": "region_type",
+            "type": "nominal",
+            "title": "Region Type",
+            "scale": {
+              "domain": ["Metropolitan", "Regional City", "Rural"],
+              "range": ["#667eea", "#f5576c", "#4facfe"]
+            }
+          },
+          "size": {
+            "field": "population_density",
+            "type": "quantitative",
+            "title": "Population Density",
+            "scale": {"range": [50, 500]}
+          },
+          "tooltip": [
+            {"field": "SA4_NAME_2021", "title": "Region"},
+            {"field": "Median_tot_hhd_inc_weekly", "title": "Weekly Income", "format": "$,"},
+            {"field": "rent_to_income_ratio", "title": "Rent/Income %", "format": ".1f"},
+            {"field": "population_density", "title": "Pop. Density", "format": ".1f"},
+            {"field": "region_type", "title": "Type"}
+          ]
+        }
+      },
+      {
+        "mark": {
+          "type": "line",
+          "color": "#2c3e50",
+          "strokeWidth": 2.5,
+          "strokeDash": [6, 4]
+        },
+        "transform": [
+          {
+            "regression": "rent_to_income_ratio",
+            "on": "Median_tot_hhd_inc_weekly"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "Median_tot_hhd_inc_weekly",
+            "type": "quantitative"
+          },
+          "y": {
+            "field": "rent_to_income_ratio",
+            "type": "quantitative"
+          }
+        }
+      }
+    ]
+  }

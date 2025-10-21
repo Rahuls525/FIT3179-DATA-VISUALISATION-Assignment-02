@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Australian Economic Opportunity Analysis 2021</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Interactive data visualization exploring economic opportunity across Australian regions based on Census 2021 data" />
+  <meta name="author" content="Rahul Sahni - 32605668" />
+  
+  <!-- Vega-Lite Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ========== CSS VARIABLES ========== */
+    :root {
+      --primary: #1a2332;
+      --secondary: #2d3748;
+      --accent: #4f46e5;
+      --accent-light: #6366f1;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --light-bg: #f8fafc;
+      --white: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      --metro-color: #6366f1;
+      --regional-color: #ec4899;
+      --rural-color: #14b8a6;
+      --viz-header-min: 86px;
+    }
+
+    /* ========== RESET & BASE ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 40px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Illustrated Pattern Overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        repeating-linear-gradient(90deg, transparent, transparent 10px, rgba(255,255,255,0.03) 10px, rgba(255,255,255,0.03) 20px),
+        repeating-linear-gradient(0deg, transparent, transparent 15px, rgba(255,255,255,0.03) 15px, rgba(255,255,255,0.03) 30px),
+        radial-gradient(circle at 15% 20%, rgba(255,255,255,0.15) 0%, transparent 3%),
+        radial-gradient(circle at 85% 25%, rgba(255,255,255,0.12) 0%, transparent 4%),
+        radial-gradient(circle at 25% 75%, rgba(255,255,255,0.1) 0%, transparent 3%),
+        radial-gradient(circle at 75% 80%, rgba(255,255,255,0.13) 0%, transparent 3.5%),
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.08) 0%, transparent 5%),
+        linear-gradient(180deg, transparent 60%, rgba(255,255,255,0.04) 60%, rgba(255,255,255,0.04) 65%, transparent 65%),
+        linear-gradient(180deg, transparent 70%, rgba(255,255,255,0.05) 70%, rgba(255,255,255,0.05) 75%, transparent 75%);
+      background-size: 100% 100%, 100% 100%, 200px 200px, 180px 180px, 220px 220px, 190px 190px, 250px 250px, 100% 100%, 100% 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 1;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        conic-gradient(from 45deg at 10% 15%, transparent 0deg, rgba(255,255,255,0.06) 90deg, transparent 90deg),
+        conic-gradient(from 45deg at 90% 30%, transparent 0deg, rgba(255,255,255,0.05) 90deg, transparent 90deg),
+        conic-gradient(from 45deg at 30% 85%, transparent 0deg, rgba(255,255,255,0.07) 90deg, transparent 90deg),
+        conic-gradient(from 45deg at 70% 70%, transparent 0deg, rgba(255,255,255,0.05) 90deg, transparent 90deg),
+        radial-gradient(circle at 20% 40%, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.08) 1%, transparent 1%, transparent 3%, rgba(255,255,255,0.04) 3%, rgba(255,255,255,0.04) 4%, transparent 4%),
+        radial-gradient(circle at 80% 60%, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.07) 1%, transparent 1%, transparent 3%, rgba(255,255,255,0.04) 3%, rgba(255,255,255,0.04) 4%, transparent 4%),
+        repeating-linear-gradient(135deg, transparent, transparent 40px, rgba(255,255,255,0.03) 40px, rgba(255,255,255,0.03) 42px);
+      background-size: 80px 80px, 90px 90px, 100px 100px, 85px 85px, 60px 60px, 70px 70px, 100% 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 1;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ========== HEADER ========== */
+    .hero {
+      background: linear-gradient(135deg, rgba(26, 35, 50, 0.95) 0%, rgba(45, 55, 72, 0.95) 100%);
+      backdrop-filter: blur(20px);
+      color: white;
+      padding: 36px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-xl);
+      border-radius: 0 0 24px 24px;
+      margin-bottom: 26px;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 60%, rgba(255,255,255,0.06) 0%, transparent 50%),
+        repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(255,255,255,0.02) 30px, rgba(255,255,255,0.02) 31px);
+      opacity: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .author-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      padding: 6px 16px;
+      border-radius: 18px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.2);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .hero h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 0.98rem;
+      opacity: 0.95;
+      font-weight: 400;
+      max-width: 750px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ========== INTRODUCTION ========== */
+    .intro-section {
+      background: white;
+      padding: 24px 28px;
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 24px;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .intro-section h2 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .intro-section p {
+      font-size: 0.94rem;
+      color: var(--text);
+      line-height: 1.7;
+      margin-bottom: 10px;
+    }
+
+    .intro-section strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* ========== STATS CARDS ========== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+      margin: -20px auto 26px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(0,0,0,0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+
+    .stat-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .icon-opportunity { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .icon-income { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .icon-regions { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.95rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 5px;
+      line-height: 1;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .stat-detail {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ========== FILTER SECTION ========== */
+    .filter-section {
+      background: white;
+      padding: 22px 24px;
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 24px;
+      text-align: center;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .filter-label {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .filter-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .filter-btn {
+      padding: 9px 22px;
+      font-size: 0.9rem;
+      border: 2px solid transparent;
+      border-radius: 11px;
+      background: var(--light-bg);
+      color: var(--text);
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .filter-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .filter-btn:hover::before {
+      left: 100%;
+    }
+
+    .filter-btn:hover {
+      background: var(--accent);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(79, 70, 229, 0.3);
+      border-color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 5px 12px rgba(79, 70, 229, 0.3);
+      border-color: var(--accent);
+    }
+
+    .filter-hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    /* ========== LEGEND SECTION ========== */
+    .legend-section {
+      background: white;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 24px;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .legend-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .legend-items {
+      display: flex;
+      justify-content: center;
+      gap: 26px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 15px;
+      background: var(--light-bg);
+      border-radius: 10px;
+    }
+
+    .legend-color {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid rgba(0,0,0,0.1);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .legend-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* ========== GRID-PERFECT CARD LAYOUT ========== */
+    .viz-grid-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .viz-grid-2col > .viz-card {
+      height: 100%;
+    }
+
+    /* ========== VISUALIZATION CARDS ========== */
+    .viz-card {
+      background: white;
+      padding: 22px;
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 24px;
+      border: 1px solid rgba(0,0,0,0.05);
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viz-card:hover {
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* ========== SPLIT LAYOUT FOR FULL-WIDTH CARDS ========== */
+    .viz-card.viz-split {
+      flex-direction: row;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .viz-split .viz-left {
+      flex: 0 0 66%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viz-split .viz-right {
+      flex: 0 0 calc(34% - 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.03) 0%, rgba(139, 92, 246, 0.03) 100%);
+      border-radius: 12px;
+      border-left: 4px solid var(--accent);
+    }
+
+    .viz-right h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .viz-right p {
+      font-size: 0.94rem;
+      line-height: 1.7;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .viz-right ul {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0;
+    }
+
+    .viz-right li {
+      padding: 8px 0 8px 24px;
+      position: relative;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .viz-right li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .viz-right strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .viz-header {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-height: var(--viz-header-min);
+      margin-bottom: 0;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--light-bg);
+    }
+
+    .viz-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .viz-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      font-weight: 400;
+    }
+
+    .viz-container {
+      flex: 0 0 400px;
+      height: 400px;
+      width: 100%;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    /* For split layout cards */
+    .viz-split .viz-container {
+      flex: 1;
+      height: auto;
+      min-height: 420px;
+      margin-bottom: 0;
+    }
+
+    /* Rankings needs more height */
+    #rankings {
+      min-height: 550px;
+    }
+
+    /* Map container */
+    #map {
+      min-height: 420px;
+    }
+
+    /* ========== CONTROLS STYLING ========== */
+    .viz-controls {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 14px 0 16px;
+      padding: 12px 16px;
+      background: var(--light-bg);
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .viz-controls label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-right: 8px;
+    }
+
+    .viz-controls select,
+    .viz-controls input[type="range"] {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+    }
+
+    .viz-controls select {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,0.2);
+      background: white;
+      cursor: pointer;
+    }
+
+    .viz-controls input[type="range"] {
+      min-width: 150px;
+    }
+
+    /* ========== INSIGHT BOX ========== */
+    .insight-box {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.08) 100%);
+      border-left: 4px solid var(--accent);
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.8;
+      box-shadow: var(--shadow-sm);
+      width: 100%;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      clear: both;
+    }
+
+    .insight-box strong {
+      color: var(--accent);
+      font-weight: 700;
+      display: inline;
+    }
+
+    .insight-box p {
+      margin: 0;
+      display: block;
+      width: 100%;
+    }
+
+    /* ========== FOOTER ========== */
+    .footer {
+      background: white;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border: 1px solid rgba(0,0,0,0.05);
+      margin-top: 36px;
+    }
+
+    .footer-content {
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .footer-links {
+      padding-top: 10px;
+      border-top: 2px solid var(--light-bg);
+      font-weight: 600;
+    }
+
+    .footer-links a {
+      color: var(--accent);
+      text-decoration: none;
+      margin: 0 6px;
+      font-weight: 700;
+      transition: all 0.3s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-light);
+      text-decoration: underline;
+    }
+
+    /* ========== LOADING ANIMATION ========== */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .loading {
+      text-align: center;
+      padding: 45px 16px;
+      color: var(--text-muted);
+      animation: pulse 1.5s ease-in-out infinite;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    /* ========== RESPONSIVE DESIGN ========== */
+    @media (max-width: 968px) {
+      .viz-grid-2col {
+        grid-template-columns: 1fr;
+      }
+      
+      .viz-card.viz-split {
+        flex-direction: column;
+      }
+      
+      .viz-split .viz-left {
+        flex: 1;
+      }
+      
+      .viz-split .viz-right {
+        flex: 1;
+        margin-top: 16px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root { --viz-header-min: 72px; }
+      .hero h1 { font-size: 1.9rem; }
+      .hero p { font-size: 0.96rem; }
+      .hero { padding: 36px 20px; }
+      .stats-grid { 
+        grid-template-columns: 1fr; 
+        margin-top: 16px; 
+      }
+      .viz-card { padding: 18px; }
+      .viz-title { font-size: 1.25rem; }
+      .viz-container { 
+        flex: 0 0 300px;
+        height: 300px;
+      }
+      .viz-split .viz-container {
+        min-height: 350px;
+      }
+      #map {
+        min-height: 320px;
+      }
+      #rankings {
+        min-height: 400px;
+      }
+      .viz-right h3 {
+        font-size: 1.1rem;
+      }
+      .viz-right p, .viz-right li {
+        font-size: 0.88rem;
+      }
+      .filter-buttons { flex-direction: column; }
+      .filter-btn { width: 100%; }
+      .intro-section { padding: 22px; }
+      .intro-section h2 { font-size: 1.3rem; }
+      .legend-items { gap: 16px; }
+      .container { padding: 0 14px; }
+      .viz-controls {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========== HERO HEADER ========== -->
+  <header class="hero">
+    <div class="hero-content">
+      <div class="author-badge">
+        <strong>Author:</strong> Rahul Sahni | <strong>Student ID:</strong> 32605668
+      </div>
+      <h1>Australian Economic Opportunity Analysis</h1>
+      <p>Exploring regional prosperity and housing affordability across Australia using Census 2021 data</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- ========== INTRODUCTION SECTION ========== -->
+    <section class="intro-section">
+      <h2>📊 Understanding Economic Opportunity in Australia</h2>
+      <p>
+        This visualization explores <strong>economic opportunity</strong> across 34 Australian regions, 
+        combining income levels, housing affordability, and population characteristics from the 2021 Census. 
+        The opportunity score represents a composite measure of economic accessibility, where higher scores 
+        indicate better income prospects relative to living costs.
+      </p>
+      <p>
+        <strong>Key Focus:</strong> How do metropolitan centers compare to regional cities and rural areas 
+        in terms of economic opportunity? What trade-offs exist between income potential and housing affordability?
+      </p>
+    </section>
+
+    <!-- ========== STATISTICS CARDS ========== -->
+    <div class="stats-grid" id="statsCards">
+      <!-- Dynamically populated by JavaScript -->
+    </div>
+
+    <!-- ========== LEGEND SECTION ========== -->
+    <section class="legend-section">
+      <div class="legend-title">🎨 Region Type Classification</div>
+      <div class="legend-items">
+        <div class="legend-item">
+          <div class="legend-color" style="background: #6366f1;"></div>
+          <span class="legend-label">Metropolitan</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #ec4899;"></div>
+          <span class="legend-label">Regional Cities</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background: #14b8a6;"></div>
+          <span class="legend-label">Rural Areas</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== FILTER SECTION ========== -->
+    <section class="filter-section">
+      <label class="filter-label">
+        🔍 Filter Visualizations by Region Type
+      </label>
+      <div class="filter-buttons">
+        <button class="filter-btn active" data-filter="All">All Regions</button>
+        <button class="filter-btn" data-filter="Metropolitan">Metropolitan</button>
+        <button class="filter-btn" data-filter="Regional City">Regional Cities</button>
+        <button class="filter-btn" data-filter="Rural">Rural Areas</button>
+      </div>
+      <p class="filter-hint">💡 Click a button to filter all visualizations below</p>
+    </section>
+
+    <!-- ========== MAP VISUALIZATION ========== -->
+    <section class="viz-card viz-split">
+      <div class="viz-left">
+        <div class="viz-header">
+          <h2 class="viz-title">📍 Geographic Distribution of Economic Opportunity</h2>
+          <p class="viz-subtitle">
+            Interactive map showing opportunity scores across Australia. Bubble size represents median weekly 
+            household income, while color intensity indicates the opportunity score.
+          </p>
+        </div>
+        <div class="viz-container" id="map">
+          <div class="loading">Loading map visualization...</div>
+        </div>
+      </div>
+      <div class="viz-right">
+        <h3>🗺️ Geographic Insights</h3>
+        <p><strong>Metropolitan Concentration:</strong> Capital city centers dominate the opportunity landscape, with the ACT leading at 62.8 points.</p>
+        <p><strong>Regional Variations:</strong> Significant disparities exist between urban and rural areas, reflecting structural economic differences.</p>
+        <ul>
+          <li><strong>Highest:</strong> Australian Capital Territory (62.8)</li>
+          <li><strong>Lowest:</strong> Richmond-Tweed (21.9)</li>
+          <li><strong>Pattern:</strong> Coastal metropolitan areas show concentrated economic opportunity</li>
+        </ul>
+        <p style="margin-top: 16px; padding-top: 16px; border-top: 2px solid rgba(99, 102, 241, 0.2); font-size: 0.88rem; color: var(--text-muted);">💡 <strong>Tip:</strong> Hover over bubbles to see detailed region information including income and affordability metrics.</p>
+      </div>
+    </section>
+
+    <!-- ========== 2-COLUMN GRID: BAR CHART + SCATTER ========== -->
+    <div class="viz-grid-2col">
+      <!-- BAR CHART -->
+      <section class="viz-card">
+        <div class="viz-header">
+          <h2 class="viz-title">🏆 Top 10 Regions</h2>
+          <p class="viz-subtitle">
+            Rankings reveal metropolitan dominance in economic opportunity scores.
+          </p>
+        </div>
+        <div class="viz-container" id="bars">
+          <div class="loading">Loading rankings...</div>
+        </div>
+        <div class="insight-box" id="barInsight"></div>
+      </section>
+
+      <!-- SCATTER PLOT -->
+      <section class="viz-card">
+        <div class="viz-header">
+          <h2 class="viz-title">💰 Income vs Housing</h2>
+          <p class="viz-subtitle">
+            Relationship between household income and rent affordability across regions.
+          </p>
+        </div>
+        <div id="scatterControls" class="viz-controls"></div>
+        <div class="viz-container" id="scatter">
+          <div class="loading">Loading scatter plot...</div>
+        </div>
+        <div class="insight-box" id="scatterInsight"></div>
+      </section>
+    </div>
+
+    <!-- ========== 2-COLUMN GRID: DISTRIBUTION + BOX PLOT ========== -->
+    <div class="viz-grid-2col">
+      <!-- DISTRIBUTION HISTOGRAM -->
+      <section class="viz-card">
+        <div class="viz-header">
+          <h2 class="viz-title">📈 Income Distribution</h2>
+          <p class="viz-subtitle">
+            Frequency distribution of income levels across region types.
+          </p>
+        </div>
+        <!-- Controls placed OUTSIDE the Vega chart -->
+        <div class="viz-controls">
+          <div id="viewModeCtl"></div>
+          <div id="binWidthCtl"></div>
+        </div>
+        <div class="viz-container" id="distribution">
+          <div class="loading">Loading distribution...</div>
+        </div>
+        <div class="insight-box" id="distributionInsight"></div>
+      </section>
+
+      <!-- BOX PLOT -->
+      <section class="viz-card">
+        <div class="viz-header">
+          <h2 class="viz-title">📦 Statistical Comparison</h2>
+          <p class="viz-subtitle">
+            Box plot showing median, quartiles, and outliers for each region type.
+          </p>
+        </div>
+        <div class="viz-container" id="boxplot">
+          <div class="loading">Loading box plot...</div>
+        </div>
+        <div class="insight-box" id="boxplotInsight"></div>
+      </section>
+    </div>
+
+    <!-- ========== RANKINGS DOT PLOT ========== -->
+    <section class="viz-card viz-split">
+      <div class="viz-left">
+        <div class="viz-header">
+          <h2 class="viz-title">📊 Complete Regional Rankings</h2>
+          <p class="viz-subtitle">
+            Comprehensive ranking of all 34 regions by opportunity score showing the complete opportunity gradient.
+          </p>
+        </div>
+        <div class="viz-container" id="rankings">
+          <div class="loading">Loading complete rankings...</div>
+        </div>
+      </div>
+      <div class="viz-right">
+        <h3>📈 Key Findings</h3>
+        <p><strong>Urban-Rural Gradient:</strong> A clear progression from metropolitan centers (highest scores) through regional cities to rural areas (lowest scores).</p>
+        <p><strong>Metropolitan Dominance:</strong> All top 12 positions are occupied by metropolitan regions, highlighting urban concentration of economic opportunity.</p>
+        <ul>
+          <li><strong>Top Tier:</strong> Metropolitan regions (40-63 points)</li>
+          <li><strong>Mid Tier:</strong> Regional cities (28-40 points)</li>
+          <li><strong>Lower Tier:</strong> Rural areas (22-43 points)</li>
+        </ul>
+        <p style="margin-top: 16px; padding-top: 16px; border-top: 2px solid rgba(99, 102, 241, 0.2);">
+          <strong>Notable Exception:</strong> Some rural regions like Far West and Orana (42.8) outperform regional cities, likely due to lower housing costs offsetting lower incomes.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+      <div class="footer-content">
+        <strong>Data Source:</strong> Australian Bureau of Statistics, Census 2021
+      </div>
+      <div class="footer-content">
+        Created by Rahul Sahni (32605668) for FIT3179 Data Visualisation 2
+      </div>
+      <div class="footer-links">
+        <strong>Monash University</strong> | Data Visualisation Assignment 02 | 
+        October 2025 | Powered by Vega-Lite
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========== JAVASCRIPT ========== -->
+  <script>
+    const allData = [
+      {"SA4_NAME_2021":"Australian Capital Territory","Median_tot_hhd_inc_weekly":2578,"opportunity_score":62.8,"region_type":"Metropolitan","rent_to_income_ratio":22.5,"population_density":78.23,"longitude":149.13,"latitude":-35.28},
+      {"SA4_NAME_2021":"Sydney - Eastern Suburbs","Median_tot_hhd_inc_weekly":2789,"opportunity_score":58.3,"region_type":"Metropolitan","rent_to_income_ratio":26.9,"population_density":134.56,"longitude":151.25,"latitude":-33.9},
+      {"SA4_NAME_2021":"Melbourne - Inner South","Median_tot_hhd_inc_weekly":2789,"opportunity_score":58.9,"region_type":"Metropolitan","rent_to_income_ratio":26.9,"population_density":156.34,"longitude":144.98,"latitude":-37.9},
+      {"SA4_NAME_2021":"Melbourne - Inner East","Median_tot_hhd_inc_weekly":2567,"opportunity_score":54.8,"region_type":"Metropolitan","rent_to_income_ratio":26.5,"population_density":134.78,"longitude":145.1,"latitude":-37.85},
+      {"SA4_NAME_2021":"Sydney - City and Inner South","Median_tot_hhd_inc_weekly":2456,"opportunity_score":52.1,"region_type":"Metropolitan","rent_to_income_ratio":26.5,"population_density":156.78,"longitude":151.2,"latitude":-33.85},
+      {"SA4_NAME_2021":"Melbourne - Inner","Median_tot_hhd_inc_weekly":2345,"opportunity_score":51.2,"region_type":"Metropolitan","rent_to_income_ratio":26.4,"population_density":145.23,"longitude":144.96,"latitude":-37.81},
+      {"SA4_NAME_2021":"Brisbane - Inner City","Median_tot_hhd_inc_weekly":2134,"opportunity_score":48.7,"region_type":"Metropolitan","rent_to_income_ratio":25.8,"population_density":98.67,"longitude":153.03,"latitude":-27.47},
+      {"SA4_NAME_2021":"Sydney - Inner West","Median_tot_hhd_inc_weekly":2234,"opportunity_score":47.9,"region_type":"Metropolitan","rent_to_income_ratio":26.0,"population_density":128.67,"longitude":151.15,"latitude":-33.88},
+      {"SA4_NAME_2021":"Perth - Inner","Median_tot_hhd_inc_weekly":2023,"opportunity_score":47.2,"region_type":"Metropolitan","rent_to_income_ratio":23.7,"population_density":76.45,"longitude":115.86,"latitude":-31.95},
+      {"SA4_NAME_2021":"Sydney - Baulkham Hills and Hawkesbury","Median_tot_hhd_inc_weekly":2134,"opportunity_score":45.8,"region_type":"Metropolitan","rent_to_income_ratio":25.8,"population_density":89.34,"longitude":150.9,"latitude":-33.7},
+      {"SA4_NAME_2021":"Adelaide - Central and Hills","Median_tot_hhd_inc_weekly":1823,"opportunity_score":45.8,"region_type":"Metropolitan","rent_to_income_ratio":20.9,"population_density":58.67,"longitude":138.6,"latitude":-34.93},
+      {"SA4_NAME_2021":"Brisbane - North","Median_tot_hhd_inc_weekly":1987,"opportunity_score":44.3,"region_type":"Metropolitan","rent_to_income_ratio":26.2,"population_density":87.45,"longitude":153.03,"latitude":-27.38},
+      {"SA4_NAME_2021":"Far West and Orana","Median_tot_hhd_inc_weekly":1377,"opportunity_score":42.8,"region_type":"Rural","rent_to_income_ratio":18.2,"population_density":15.67,"longitude":147.24,"latitude":-31.56},
+      {"SA4_NAME_2021":"Sydney - Inner South West","Median_tot_hhd_inc_weekly":1956,"opportunity_score":42.7,"region_type":"Metropolitan","rent_to_income_ratio":26.6,"population_density":112.34,"longitude":151.1,"latitude":-33.95},
+      {"SA4_NAME_2021":"Perth - North East","Median_tot_hhd_inc_weekly":1834,"opportunity_score":42.6,"region_type":"Metropolitan","rent_to_income_ratio":22.9,"population_density":65.78,"longitude":115.9,"latitude":-31.85},
+      {"SA4_NAME_2021":"Adelaide - North","Median_tot_hhd_inc_weekly":1634,"opportunity_score":41.2,"region_type":"Metropolitan","rent_to_income_ratio":21.4,"population_density":52.34,"longitude":138.6,"latitude":-34.73},
+      {"SA4_NAME_2021":"Riverina","Median_tot_hhd_inc_weekly":1378,"opportunity_score":39.2,"region_type":"Rural","rent_to_income_ratio":20.3,"population_density":20.45,"longitude":146.02,"latitude":-34.7},
+      {"SA4_NAME_2021":"Hunter Valley exc Newcastle","Median_tot_hhd_inc_weekly":1557,"opportunity_score":38.9,"region_type":"Regional City","rent_to_income_ratio":22.5,"population_density":34.52,"longitude":151.25,"latitude":-32.75},
+      {"SA4_NAME_2021":"Darwin","Median_tot_hhd_inc_weekly":1923,"opportunity_score":38.9,"region_type":"Regional City","rent_to_income_ratio":27.1,"population_density":34.56,"longitude":130.84,"latitude":-12.46},
+      {"SA4_NAME_2021":"Sydney - Blacktown","Median_tot_hhd_inc_weekly":1789,"opportunity_score":38.2,"region_type":"Metropolitan","rent_to_income_ratio":26.8,"population_density":95.67,"longitude":150.9,"latitude":-33.8},
+      {"SA4_NAME_2021":"Gold Coast","Median_tot_hhd_inc_weekly":1756,"opportunity_score":36.8,"region_type":"Regional City","rent_to_income_ratio":27.3,"population_density":67.89,"longitude":153.43,"latitude":-28.02},
+      {"SA4_NAME_2021":"Murray","Median_tot_hhd_inc_weekly":1341,"opportunity_score":36.7,"region_type":"Rural","rent_to_income_ratio":20.9,"population_density":22.15,"longitude":146.9,"latitude":-35.84},
+      {"SA4_NAME_2021":"New England and North West","Median_tot_hhd_inc_weekly":1298,"opportunity_score":35.4,"region_type":"Rural","rent_to_income_ratio":21.6,"population_density":18.76,"longitude":151.65,"latitude":-30.52},
+      {"SA4_NAME_2021":"Hobart","Median_tot_hhd_inc_weekly":1567,"opportunity_score":35.4,"region_type":"Regional City","rent_to_income_ratio":24.3,"population_density":45.67,"longitude":147.33,"latitude":-42.88},
+      {"SA4_NAME_2021":"Central West","Median_tot_hhd_inc_weekly":1434,"opportunity_score":35.2,"region_type":"Regional City","rent_to_income_ratio":20.2,"population_density":28.45,"longitude":148.6,"latitude":-33.42},
+      {"SA4_NAME_2021":"Capital Region","Median_tot_hhd_inc_weekly":1544,"opportunity_score":34.7,"region_type":"Regional City","rent_to_income_ratio":20.7,"population_density":32.37,"longitude":149.46,"latitude":-35.84},
+      {"SA4_NAME_2021":"Illawarra","Median_tot_hhd_inc_weekly":1684,"opportunity_score":32.1,"region_type":"Regional City","rent_to_income_ratio":23.8,"population_density":48.91,"longitude":150.9,"latitude":-34.42},
+      {"SA4_NAME_2021":"Sunshine Coast","Median_tot_hhd_inc_weekly":1598,"opportunity_score":32.1,"region_type":"Regional City","rent_to_income_ratio":28.2,"population_density":54.23,"longitude":153.07,"latitude":-26.65},
+      {"SA4_NAME_2021":"Newcastle and Lake Macquarie","Median_tot_hhd_inc_weekly":1598,"opportunity_score":31.8,"region_type":"Regional City","rent_to_income_ratio":23.8,"population_density":52.34,"longitude":151.78,"latitude":-32.93},
+      {"SA4_NAME_2021":"Southern Highlands and Shoalhaven","Median_tot_hhd_inc_weekly":1489,"opportunity_score":28.7,"region_type":"Regional City","rent_to_income_ratio":25.5,"population_density":29.78,"longitude":150.32,"latitude":-34.74},
+      {"SA4_NAME_2021":"Coffs Harbour - Grafton","Median_tot_hhd_inc_weekly":1254,"opportunity_score":28.1,"region_type":"Regional City","rent_to_income_ratio":27.9,"population_density":25.18,"longitude":153.11,"latitude":-30.3},
+      {"SA4_NAME_2021":"Central Coast","Median_tot_hhd_inc_weekly":1507,"opportunity_score":25.3,"region_type":"Regional City","rent_to_income_ratio":26.5,"population_density":46.82,"longitude":151.34,"latitude":-33.43},
+      {"SA4_NAME_2021":"Mid North Coast","Median_tot_hhd_inc_weekly":1132,"opportunity_score":22.8,"region_type":"Rural","rent_to_income_ratio":29.2,"population_density":19.34,"longitude":152.91,"latitude":-31.63},
+      {"SA4_NAME_2021":"Richmond - Tweed","Median_tot_hhd_inc_weekly":1289,"opportunity_score":21.9,"region_type":"Regional City","rent_to_income_ratio":31.0,"population_density":31.67,"longitude":153.55,"latitude":-28.52}
+    ];
+
+    allData.forEach(d => d.region_type = d.region_type.trim());
+
+    // Map specification (unchanged)
+    function mapSpec(data) {
+      const stateMapping = {
+        "Capital Region": "New South Wales",
+        "Central Coast": "New South Wales",
+        "Central West": "New South Wales",
+        "Coffs Harbour - Grafton": "New South Wales",
+        "Far West and Orana": "New South Wales",
+        "Hunter Valley exc Newcastle": "New South Wales",
+        "Illawarra": "New South Wales",
+        "Mid North Coast": "New South Wales",
+        "Murray": "New South Wales",
+        "New England and North West": "New South Wales",
+        "Newcastle and Lake Macquarie": "New South Wales",
+        "Richmond - Tweed": "New South Wales",
+        "Riverina": "New South Wales",
+        "Southern Highlands and Shoalhaven": "New South Wales",
+        "Sydney - Baulkham Hills and Hawkesbury": "New South Wales",
+        "Sydney - Blacktown": "New South Wales",
+        "Sydney - City and Inner South": "New South Wales",
+        "Sydney - Eastern Suburbs": "New South Wales",
+        "Sydney - Inner South West": "New South Wales",
+        "Sydney - Inner West": "New South Wales",
+        "Melbourne - Inner": "Victoria",
+        "Melbourne - Inner East": "Victoria",
+        "Melbourne - Inner South": "Victoria",
+        "Brisbane - Inner City": "Queensland",
+        "Brisbane - North": "Queensland",
+        "Gold Coast": "Queensland",
+        "Sunshine Coast": "Queensland",
+        "Perth - Inner": "Western Australia",
+        "Perth - North East": "Western Australia",
+        "Adelaide - Central and Hills": "South Australia",
+        "Adelaide - North": "South Australia",
+        "Hobart": "Tasmania",
+        "Darwin": "Northern Territory",
+        "Australian Capital Territory": "Australian Capital Territory"
+      };
+
+      const stateData = {};
+      data.forEach(d => {
+        const state = stateMapping[d.SA4_NAME_2021];
+        if (state) {
+          if (!stateData[state]) {
+            stateData[state] = { 
+              scores: [], 
+              incomes: [], 
+              count: 0,
+              regionTypes: { "Metropolitan": 0, "Regional City": 0, "Rural": 0 }
+            };
+          }
+          stateData[state].scores.push(d.opportunity_score);
+          stateData[state].incomes.push(d.Median_tot_hhd_inc_weekly);
+          stateData[state].count++;
+          
+          if (stateData[state].regionTypes[d.region_type] !== undefined) {
+            stateData[state].regionTypes[d.region_type]++;
+          }
+        }
+      });
+
+      const aggregatedData = Object.keys(stateData).map(state => {
+        const typeCount = stateData[state].regionTypes;
+        
+        let dominantType = "Regional City";
+        let maxCount = 0;
+        Object.keys(typeCount).forEach(type => {
+          if (typeCount[type] > maxCount) {
+            maxCount = typeCount[type];
+            dominantType = type;
+          }
+        });
+        
+        return {
+          name: state,
+          avg_opportunity_score: stateData[state].scores.reduce((a, b) => a + b, 0) / stateData[state].scores.length,
+          avg_income: stateData[state].incomes.reduce((a, b) => a + b, 0) / stateData[state].incomes.length,
+          region_count: stateData[state].count,
+          dominant_region_type: dominantType
+        };
+      });
+
+      return {
+        $schema: "https://vega.github.io/schema/vega-lite/v5.json", 
+        width: "container",
+        height: 420, 
+        projection: {type: "mercator", center: [133, -28], scale: 850}, 
+        layer: [
+          {
+            data: {sphere: {}}, 
+            mark: {type: "geoshape", fill: "#e8f4f8", stroke: null}
+          },
+          
+          {
+            data: {
+              url: "https://raw.githubusercontent.com/tonywr71/GeoJson-Data/master/australian-states.json",
+              format: {type: "json", property: "features"}
+            },
+            transform: [
+              {
+                lookup: "properties.STATE_NAME",
+                from: {
+                  data: {values: aggregatedData},
+                  key: "name",
+                  fields: ["avg_opportunity_score", "avg_income", "region_count", "dominant_region_type"]
+                }
+              }
+            ],
+            mark: {
+              type: "geoshape",
+              stroke: "#ffffff",
+              strokeWidth: 2,
+              cursor: "pointer"
+            },
+            encoding: {
+              color: {
+                field: "dominant_region_type",
+                type: "nominal",
+                title: "Dominant Region Type",
+                scale: {
+                  domain: ["Metropolitan", "Regional City", "Rural"],
+                  range: ["#6366f1", "#ec4899", "#14b8a6"]
+                },
+                legend: {
+                  orient: "right",
+                  direction: "vertical",
+                  offset: 10
+                }
+              },
+              opacity: {
+                condition: {
+                  test: "datum.dominant_region_type != null",
+                  value: 0.35
+                },
+                value: 0.15
+              },
+              tooltip: [
+                {field: "properties.STATE_NAME", title: "State"},
+                {field: "dominant_region_type", title: "Dominant Type"},
+                {field: "avg_opportunity_score", title: "Avg Opportunity Score", format: ".1f"},
+                {field: "avg_income", title: "Avg Weekly Income", format: "$,.0f"},
+                {field: "region_count", title: "Regions in Dataset"}
+              ]
+            }
+          },
+          
+          {
+            data: {
+              url: "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/2_symbol_map/js/ne_110m_admin_0_countries.topojson",
+              format: {type: "topojson", feature: "ne_110m_admin_0_countries"}
+            },
+            transform: [{filter: "datum.properties.NAME == 'Australia'"}],
+            mark: {
+              type: "geoshape",
+              fill: null,
+              stroke: "#2c3e50",
+              strokeWidth: 2.5
+            }
+          },
+          
+          {
+            data: {graticule: {step: [10, 10]}}, 
+            mark: {type: "geoshape", stroke: "#bdc3c7", strokeWidth: 0.4, fill: null, opacity: 0.3}
+          },
+          
+          {
+            data: {values: data}, 
+            mark: {
+              type: "circle", 
+              stroke: "white", 
+              strokeWidth: 2, 
+              opacity: 0.85,
+              size: 80
+            }, 
+            encoding: {
+              longitude: {field: "longitude", type: "quantitative"}, 
+              latitude: {field: "latitude", type: "quantitative"}, 
+              color: {
+                field: "region_type",
+                type: "nominal",
+                scale: {
+                  domain: ["Metropolitan", "Regional City", "Rural"],
+                  range: ["#6366f1", "#ec4899", "#14b8a6"]
+                },
+                legend: null
+              },
+              tooltip: [
+                {field: "SA4_NAME_2021", title: "SA4 Region"}, 
+                {field: "opportunity_score", title: "Opportunity Score", format: ".1f"}, 
+                {field: "Median_tot_hhd_inc_weekly", title: "Weekly Income", format: "$,"}, 
+                {field: "region_type", title: "Type"},
+                {field: "rent_to_income_ratio", title: "Rent/Income %", format: ".1f"}
+              ]
+            }
+          },
+          
+          {
+            data: {
+              values: aggregatedData.map(d => ({
+                name: d.name,
+                avg_score: d.avg_opportunity_score,
+                lat: d.name === "New South Wales" ? -32 :
+                     d.name === "Victoria" ? -37 :
+                     d.name === "Queensland" ? -22 :
+                     d.name === "Western Australia" ? -25 :
+                     d.name === "South Australia" ? -30 :
+                     d.name === "Tasmania" ? -42 :
+                     d.name === "Northern Territory" ? -19 :
+                     d.name === "Australian Capital Territory" ? -35.3 : -32,
+                lon: d.name === "New South Wales" ? 147 :
+                     d.name === "Victoria" ? 144 :
+                     d.name === "Queensland" ? 144 :
+                     d.name === "Western Australia" ? 122 :
+                     d.name === "South Australia" ? 135 :
+                     d.name === "Tasmania" ? 147 :
+                     d.name === "Northern Territory" ? 133 :
+                     d.name === "Australian Capital Territory" ? 149.1 : 147,
+                label: d.avg_opportunity_score ? "State Avg: " + d.avg_opportunity_score.toFixed(1) : ""
+              }))
+            },
+            mark: {
+              type: "text",
+              fontSize: 12,
+              fontWeight: "bold",
+              fill: "#2c3e50",
+              dx: 0,
+              dy: 0
+            },
+            encoding: {
+              longitude: {field: "lon", type: "quantitative"},
+              latitude: {field: "lat", type: "quantitative"},
+              text: {field: "label"}
+            }
+          }
+        ]
+      };
+    }
+
+    // Bar chart specification
+    function barsSpec(data) {
+      const sorted = [...data].sort((a, b) => b.opportunity_score - a.opportunity_score);
+      
+      return {
+        $schema: "https://vega.github.io/schema/vega-lite/v5.json",
+        width: "container",
+        height: 360,
+        padding: {up: 60},
+        data: {values: sorted.slice(0, 15)},
+        params: [
+          {
+            name: "topN",
+            value: 10,
+            bind: {
+              input: "select",
+              options: [5, 10, 15],
+              labels: ["Top 5", "Top 10", "Top 15"],
+              name: "Show:"
+            }
+          }
+        ],
+        transform: [
+          {
+            window: [{op: "row_number", as: "rank"}]
+          },
+          {
+            filter: "datum.rank <= topN"
+          },
+          {
+            calculate: "datum.rank + '. ' + datum.SA4_NAME_2021",
+            as: "ranked_label"
+          }
+        ],
+        layer: [
+          {
+            mark: {
+              type: "bar",
+              cornerRadiusEnd: 4,
+              opacity: 0.85
+            },
+            encoding: {
+              y: {
+                field: "ranked_label",
+                type: "nominal",
+                sort: {field: "rank", order: "ascending"},
+                title: "Region (Ranked)",
+                axis: {
+                  labelLimit: 230,
+                  labelFontSize: 9.5
+                }
+              },
+              x: {
+                field: "opportunity_score",
+                type: "quantitative",
+                title: "Opportunity Score",
+                scale: {domain: [0, 70]},
+                axis: {format: ".1f"}
+              },
+              color: {
+                field: "region_type",
+                type: "nominal",
+                title: "Region Type",
+                scale: {
+                  domain: ["Metropolitan", "Regional City", "Rural"],
+                  range: ["#6366f1", "#ec4899", "#14b8a6"]
+                }
+              },
+              tooltip: [
+                {field: "rank", title: "Rank"},
+                {field: "SA4_NAME_2021", title: "Region"},
+                {field: "opportunity_score", title: "Opportunity Score", format: ".1f"},
+                {field: "Median_tot_hhd_inc_weekly", title: "Weekly Income", format: "$,"},
+                {field: "region_type", title: "Type"}
+              ]
+            }
+          },
+          
+          {
+            transform: [
+              {filter: "datum.rank <= 3"}
+            ],
+            mark: {
+              type: "text",
+              align: "right",
+              dx: -8,
+              fontSize: 13,
+              fontWeight: "bold",
+              fill: "#fbbf24"
+            },
+            encoding: {
+              y: {
+                field: "ranked_label",
+                type: "nominal",
+                sort: {
+                  field: "opportunity_score",
+                  order: {signal: "sortOrder"}
+                }
+              },
+              x: {
+                field: "opportunity_score",
+                type: "quantitative"
+              },
+              text: {
+                field: "opportunity_score",
+                format: ".1f"
+              }
+            }
+          },
+          
+          {
+            transform: [
+              {filter: "datum.rank > 3"}
+            ],
+            mark: {
+              type: "text",
+              align: "right",
+              dx: -8,
+              fontSize: 11,
+              fontWeight: "normal",
+              fill: "#e5e7eb"
+            },
+            encoding: {
+              y: {
+                field: "ranked_label",
+                type: "nominal",
+                sort: {
+                  field: "opportunity_score",
+                  order: {expr: "sortOrder"}
+                }
+              },
+              x: {
+                field: "opportunity_score",
+                type: "quantitative"
+              },
+              text: {
+                field: "opportunity_score",
+                format: ".1f"
+              }
+            }
+          },
+          
+          {
+            transform: [
+              { aggregate: [{ op: "mean", field: "opportunity_score", as: "meanScore" }] }
+            ],
+            mark: { type: "rule", strokeDash: [5, 3], stroke: "#64748b", strokeWidth: 2 },
+            encoding: {
+              x: { field: "meanScore", type: "quantitative" }
+            }
+          },
+          
+          {
+            transform: [
+              { aggregate: [{ op: "mean", field: "opportunity_score", as: "meanScore" }] },
+              { calculate: "'Top 10 Avg: ' + format(datum.meanScore, '.1f')", as: "meanLabel" }
+            ],
+            mark: { 
+              type: "text", 
+              dx: 8, 
+              dy: -8, 
+              fontSize: 11, 
+              fontWeight: "bold", 
+              fill: "#475569",
+              align: "left"
+            },
+            encoding: {
+              x: { field: "meanScore", type: "quantitative" },
+              y: { value: 0 },
+              text: { field: "meanLabel" }
+            }
+          },
+          
+          {
+            transform: [
+              {filter: "datum.rank === 1"}
+            ],
+            mark: {
+              type: "text",
+              dx: 10,
+              dy: 0,
+              fontSize: 20,
+              align: "left"
+            },
+            encoding: {
+              y: {
+                field: "ranked_label",
+                type: "nominal",
+                sort: {
+                  field: "opportunity_score",
+                  order: {signal: "sortOrder"}
+                }
+              },
+              x: {
+                field: "opportunity_score",
+                type: "quantitative"
+              },
+              text: {value: "🏆"}
+            }
+          }
+        ]
+      };
+    }
+
+    // Scatter specification
+    function scatterSpec(data) {
+  const highestIncome = data.reduce((max, d) => d.Median_tot_hhd_inc_weekly > max.Median_tot_hhd_inc_weekly ? d : max);
+  const highestRent = data.reduce((max, d) => d.rent_to_income_ratio > max.rent_to_income_ratio ? d : max);
+  const lowestRent = data.reduce((min, d) => d.rent_to_income_ratio < min.rent_to_income_ratio ? d : min);
+  
+  return {
+    $schema: "https://vega.github.io/schema/vega-lite/v5.json",
+    width: "container",
+    height: 360,
+    data: { values: data },
+    params: [
+      {
+        name: "showTrend",
+        value: true,
+        bind: { input: "checkbox", name: "Show trendline", element: "#scatterControls" }
+      },
+      {
+        name: "sizeMode",
+        value: "fixed",
+        bind: {
+          input: "select",
+          name: "Point size",
+          options: ["fixed", "density"],
+          labels: ["Fixed size", "Population density"],
+          element: "#scatterControls"
+        }
+      }
+    ],
+    config: {
+      axis: { gridColor: "#e9edf3", tickColor: "#dfe6ef", labelColor: "#334155", titleColor: "#334155" }
+    },
+    layer: [
+      {
+        transform: [
+          { filter: { param: "brush", empty: false } },
+          { aggregate: [{ op: "mean", field: "rent_to_income_ratio", as: "meanRent" }] },
+          { calculate: "datum.meanRent", as: "yMean" }
+        ],
+        mark: { type: "rule", strokeDash: [4,3], opacity: 0.6 },
+        encoding: { y: { field: "yMean", type: "quantitative", title: null } }
+      },
+      {
+        transform: [
+          { filter: { param: "brush", empty: true } },
+          { aggregate: [{ op: "mean", field: "rent_to_income_ratio", as: "meanRent" }] },
+          { calculate: "datum.meanRent", as: "yMean" }
+        ],
+        mark: { type: "rule", strokeDash: [4,3], opacity: 0.35 },
+        encoding: { y: { field: "yMean", type: "quantitative", title: null } }
+      },
+      {
+        transform: [
+          { filter: { param: "brush" } },
+          { aggregate: [
+              { op: "mean", field: "rent_to_income_ratio", as: "meanRent" },
+              { op: "mean", field: "Median_tot_hhd_inc_weekly", as: "xMid" }
+          ]},
+          { calculate: "'Mean: ' + format(datum.meanRent, '.1f') + '%'", as: "label" }
+        ],
+        mark: { type: "text", dx: 6, dy: -6, fontSize: 10, fontWeight: "bold", opacity: 0.8 },
+        encoding: { x: { field: "xMid", type: "quantitative" }, y: { field: "meanRent", type: "quantitative" }, text: { field: "label" } }
+      },
+      {
+        params: [
+          { name: "typeSel", select: { type: "point", fields: ["region_type"] }, bind: "legend" },
+          { name: "brush",   select: { type: "interval", encodings: ["x","y"] } },
+          { name: "pt",      select: { type: "point", on: "pointerover", clear: "pointerout" } }
+        ],
+        mark: { type: "circle", tooltip: true },
+        encoding: {
+          x: {
+            field: "Median_tot_hhd_inc_weekly",
+            type: "quantitative",
+            title: "Median Weekly Income ($)",
+            scale: { domain: [1000, 3000], nice: true },
+            axis: {
+              format: "~s",
+              tickCount: 5,
+              labelExpr: "'$' + (datum.value >= 1000 ? (datum.value/1000) + 'k' : datum.value)",
+              grid: true
+            }
+          },
+          y: {
+            field: "rent_to_income_ratio",
+            type: "quantitative",
+            title: "Rent to Income Ratio (%)",
+            scale: { domain: [15, 35], nice: true },
+            axis: { grid: true, format: ".1f" }
+          },
+          color: {
+            field: "region_type",
+            type: "nominal",
+            title: "Region Type",
+            scale: {
+              domain: ["Metropolitan", "Regional City", "Rural"],
+              range: ["#6366f1", "#ec4899", "#14b8a6"]
+            }
+          },
+          size: {
+            condition: [
+              {
+                test: "sizeMode === 'density'",
+                field: "population_density",
+                type: "quantitative",
+                scale: { type: "sqrt", range: [40, 280] },
+                title: "Pop. Density"
+              }
+            ],
+            value: 90
+          },
+          opacity: {
+            condition: [
+              { param: "typeSel", value: 0.95 },
+              { param: "brush",   value: 0.95 }
+            ],
+            value: 0.25
+          },
+          stroke: { condition: { param: "pt", value: "#1e293b" }, value: "white" },
+          strokeWidth: { condition: { param: "pt", value: 2.0 }, value: 1.2 },
+          tooltip: [
+            { field: "SA4_NAME_2021", title: "Region" },
+            { field: "Median_tot_hhd_inc_weekly", title: "Weekly Income", format: "$," },
+            { field: "rent_to_income_ratio", title: "Rent/Income %", format: ".1f" },
+            { field: "population_density", title: "Pop. Density", format: ".1f" },
+            { field: "region_type", title: "Type" }
+          ]
+        }
+      },
+      {
+        transform: [
+          { filter: { param: "brush" } },
+          { regression: "rent_to_income_ratio", on: "Median_tot_hhd_inc_weekly" }
+        ],
+        mark: { type: "line", strokeDash: [5,3] },
+        encoding: {
+          x: { field: "Median_tot_hhd_inc_weekly", type: "quantitative" },
+          y: { field: "rent_to_income_ratio", type: "quantitative" },
+          opacity: { condition: { test: "showTrend", value: 1 }, value: 0 },
+          color: { value: "#2c3e50" },
+          strokeWidth: { value: 2 }
+        }
+      },
+      
+      // ANNOTATIONS - Highest income
+      {
+        data: { values: [highestIncome] },
+        mark: { type: "text", dx: -30, dy: -12, fontSize: 10, fontWeight: "bold", fill: "#6366f1", align: "right" },
+        encoding: {
+          x: { field: "Median_tot_hhd_inc_weekly", type: "quantitative" },
+          y: { field: "rent_to_income_ratio", type: "quantitative" },
+          text: { value: "← Highest Income" }
+        }
+      },
+      // ANNOTATIONS - Highest rent
+      {
+        data: { values: [highestRent] },
+        mark: { type: "text", dx: 0, dy: -18, fontSize: 10, fontWeight: "bold", fill: "#ec4899", align: "center" },
+        encoding: {
+          x: { field: "Median_tot_hhd_inc_weekly", type: "quantitative" },
+          y: { field: "rent_to_income_ratio", type: "quantitative" },
+          text: { value: "Highest Burden ↓" }
+        }
+      },
+      // ANNOTATIONS - Most affordable
+      {
+        data: { values: [lowestRent] },
+        mark: { type: "text", dx: 0, dy: 18, fontSize: 10, fontWeight: "bold", fill: "#14b8a6", align: "center" },
+        encoding: {
+          x: { field: "Median_tot_hhd_inc_weekly", type: "quantitative" },
+          y: { field: "rent_to_income_ratio", type: "quantitative" },
+          text: { value: "↑ Most Affordable" }
+        }
+      }
+    ]
+  };
+}
+    // Distribution specification - FIXED with external controls
+    function distributionSpec(data) {
+  return {
+    $schema: "https://vega.github.io/schema/vega-lite/v5.json",
+    width: "container",
+    height: 360,
+    data: { values: data },
+    params: [
+      {
+        name: "viewMode",
+        value: "count",
+        bind: {
+          input: "select",
+          options: ["count", "percent"],
+          labels: ["Counts", "% Share"],
+          name: "View Mode:",
+          element: "#viewModeCtl"
+        }
+      },
+      {
+        name: "binW",
+        value: 200,
+        bind: { 
+          input: "range", 
+          min: 100, 
+          max: 400, 
+          step: 50, 
+          name: "Bin Width ($):",
+          element: "#binWidthCtl"
+        }
+      }
+    ],
+    resolve: { scale: { y: "independent" } },
+    layer: [
+      {
+        transform: [{ filter: "viewMode === 'count'" }],
+        mark: { type: "bar", opacity: 0.85, cornerRadiusEnd: 2 },
+        encoding: {
+          x: {
+            field: "Median_tot_hhd_inc_weekly",
+            type: "quantitative",
+            bin: { step: { signal: "binW" } },
+            scale: { domain: [1000, 3000] },
+            title: "Weekly Income ($)",
+            axis: {
+              format: "~s",
+              labelExpr: "'$' + (datum.value >= 1000 ? (datum.value/1000)+'k' : datum.value)",
+              labelAngle: 0
+            }
+          },
+          y: {
+            aggregate: "count",
+            type: "quantitative",
+            stack: "zero",
+            title: "Number of Regions",
+            axis: { tickMinStep: 1 }
+          },
+          color: {
+            field: "region_type",
+            type: "nominal",
+            title: "Region Type",
+            scale: {
+              domain: ["Metropolitan", "Regional City", "Rural"],
+              range: ["#6366f1", "#ec4899", "#14b8a6"]
+            }
+          },
+          tooltip: [
+            { field: "region_type", title: "Region Type" },
+            { aggregate: "count", title: "Count" }
+          ]
+        }
+      },
+      {
+        transform: [{ filter: "viewMode === 'percent'" }],
+        mark: { type: "bar", opacity: 0.85, cornerRadiusEnd: 2 },
+        encoding: {
+          x: {
+            field: "Median_tot_hhd_inc_weekly",
+            type: "quantitative",
+            bin: { step: { signal: "binW" } },
+            scale: { domain: [1000, 3000] },
+            title: "Weekly Income ($)",
+            axis: {
+              format: "~s",
+              labelExpr: "'$' + (datum.value >= 1000 ? (datum.value/1000)+'k' : datum.value)",
+              labelAngle: 0
+            }
+          },
+          y: {
+            aggregate: "count",
+            type: "quantitative",
+            stack: "normalize",
+            title: "% Share",
+            axis: { format: ".0%" }
+          },
+          color: {
+            field: "region_type",
+            type: "nominal",
+            title: "Region Type",
+            scale: {
+              domain: ["Metropolitan", "Regional City", "Rural"],
+              range: ["#6366f1", "#ec4899", "#14b8a6"]
+            }
+          },
+          tooltip: [
+            { field: "region_type", title: "Region Type" },
+            { aggregate: "count", title: "% Share", format: ".1%" }
+          ]
+        }
+      },
+      {
+        transform: [{ aggregate: [{ op: "mean", field: "Median_tot_hhd_inc_weekly", as: "mean_income" }] }],
+        mark: { type: "rule", stroke: "#1e293b", strokeDash: [5, 3], strokeWidth: 1.5 },
+        encoding: {
+          x: { field: "mean_income", type: "quantitative", scale: { domain: [1000, 3000] } }
+        }
+      },
+      {
+        transform: [
+          { aggregate: [{ op: "mean", field: "Median_tot_hhd_inc_weekly", as: "mean_income" }] },
+          { calculate: "'Mean: $' + format(datum.mean_income, ',.0f')", as: "label" }
+        ],
+        mark: {
+          type: "text",
+          dy: -8,
+          dx: 0,
+          align: "center",
+          fontSize: 11,
+          fontWeight: "bold",
+          fill: "#1e293b",
+          background: "rgba(255,255,255,0.95)",
+          cornerRadius: 4,
+          padding: 4
+        },
+        encoding: {
+          x: { field: "mean_income", type: "quantitative", scale: { domain: [1000, 3000] } },
+          y: { value: 0 },
+          text: { field: "label" }
+        }
+      },
+      
+      // ANNOTATION: Metro range
+      {
+        data: { values: [{val: 1}] },
+        mark: { type: "text", dy: 50, fontSize: 9, fontWeight: "bold", fill: "#6366f1", align: "center" },
+        encoding: {
+          x: { value: 400 },
+          y: { value: 40 },
+          text: { value: "← Metro Range" }
+        }
+      },
+      // ANNOTATION: Rural cluster
+      {
+        data: { values: [{val: 1}] },
+        mark: { type: "text", dy: 80, fontSize: 9, fontWeight: "bold", fill: "#14b8a6", align: "center" },
+        encoding: {
+          x: { value: 110 },
+          y: { value: 60 },
+          text: { value: "Rural Cluster →" }
+        }
+      },
+      // ANNOTATION: Income gap highlight
+      {
+        data: { values: [{val: 1800}] },
+        mark: { type: "rect", opacity: 0.08, fill: "#f59e0b" },
+        encoding: {
+          x: { value: 180 },
+          x2: { value: 240 },
+          y: { value: 0 },
+          y2: { value: 300 }
+        }
+      },
+      {
+        data: { values: [{val: 1800}] },
+        mark: { type: "text", fontSize: 8, fontWeight: "bold", fill: "#d97706", align: "center" },
+        encoding: {
+          x: { value: 210 },
+          y: { value: 140 },
+          text: { value: ["Income", "Gap"] }
+        }
+      }
+    ],
+    config: {
+      axis: {
+        gridColor: "#e9edf3",
+        tickColor: "#dfe6ef",
+        labelColor: "#334155",
+        titleColor: "#334155"
+      }
+    }
+  };
+}
+
+    // Rankings specification
+    function rankingsSpec(data) {
+      const sorted = [...data].sort((a, b) => b.opportunity_score - a.opportunity_score);
+      return {
+        $schema: "https://vega.github.io/schema/vega-lite/v5.json", 
+        width: "container",
+        height: 550, 
+        data: {values: sorted}, 
+        
+        layer: [
+          {
+            mark: {type: "bar", opacity: 0.12, cornerRadiusEnd: 3}, 
+            encoding: {
+              y: {
+                field: "SA4_NAME_2021", 
+                type: "nominal",
+                sort: {field: "opportunity_score", op: "max", order: "descending"}
+              }, 
+              x: {
+                field: "opportunity_score", 
+                type: "quantitative"
+              }, 
+              color: {
+                field: "region_type", 
+                type: "nominal", 
+                scale: {
+                  domain: ["Metropolitan", "Regional City", "Rural"], 
+                  range: ["#6366f1", "#ec4899", "#14b8a6"]
+                },
+                legend: null
+              }
+            }
+          },
+          
+          {
+            mark: {type: "circle", size: 85, opacity: 0.85}, 
+            encoding: {
+              y: {
+                field: "SA4_NAME_2021", 
+                type: "nominal", 
+                sort: {field: "opportunity_score", op: "max", order: "descending"}, 
+                title: "Region", 
+                axis: {
+                  labelLimit: 250, 
+                  labelFontSize: 8.5
+                }
+              }, 
+              x: {
+                field: "opportunity_score", 
+                type: "quantitative", 
+                title: "Opportunity Score", 
+                scale: {domain: [0, 70]}, 
+                axis: {format: ".1f"}
+              }, 
+              color: {
+                field: "region_type", 
+                type: "nominal", 
+                title: "Region Type", 
+                scale: {
+                  domain: ["Metropolitan", "Regional City", "Rural"], 
+                  range: ["#6366f1", "#ec4899", "#14b8a6"]
+                }
+              }, 
+              tooltip: [
+                {field: "SA4_NAME_2021", title: "Region"}, 
+                {field: "opportunity_score", title: "Opportunity Score", format: ".1f"}, 
+                {field: "Median_tot_hhd_inc_weekly", title: "Weekly Income", format: "$,"}, 
+                {field: "region_type", title: "Type"}
+              ]
+            }
+          },
+          
+          {
+            transform: [
+              { aggregate: [{ op: "mean", field: "opportunity_score", as: "meanScore" }] }
+            ],
+            mark: { type: "rule", strokeDash: [5, 3], stroke: "#64748b", strokeWidth: 1.5 },
+            encoding: {
+              x: { field: "meanScore", type: "quantitative" }
+            }
+          },
+          
+          {
+            transform: [
+              { aggregate: [{ op: "mean", field: "opportunity_score", as: "meanScore" }] },
+              { calculate: "'Avg: ' + format(datum.meanScore, '.1f')", as: "meanLabel" }
+            ],
+            mark: { 
+              type: "text", 
+              dx: 6, 
+              dy: -6, 
+              fontSize: 10, 
+              fontWeight: "bold", 
+              fill: "#475569",
+              align: "left"
+            },
+            encoding: {
+              x: { field: "meanScore", type: "quantitative" },
+              y: { value: 0 },
+              text: { field: "meanLabel" }
+            }
+          },
+          
+          {
+            transform: [
+              { window: [{ op: "row_number", as: "rank" }] },
+              { filter: "datum.rank <= 3" }
+            ],
+            mark: { 
+              type: "text", 
+              dx: -8, 
+              fontSize: 11, 
+              fontWeight: "bold", 
+              fill: "#f59e0b",
+              align: "right"
+            },
+            encoding: {
+              y: { field: "SA4_NAME_2021", type: "nominal", sort: {field: "opportunity_score", op: "max", order: "descending"} },
+              x: { field: "opportunity_score", type: "quantitative" },
+              text: { field: "rank", format: "" },
+              tooltip: [
+                { field: "rank", title: "Rank", format: "" },
+                { field: "SA4_NAME_2021", title: "Top Region" },
+                { field: "opportunity_score", title: "Score", format: ".1f" }
+              ]
+            }
+          },
+          
+          {
+            transform: [
+              { window: [{ op: "row_number", as: "rank" }] },
+              { filter: "datum.rank <= 3" }
+            ],
+            mark: { type: "circle", size: 200, opacity: 0.25, fill: "#f59e0b" },
+            encoding: {
+              y: { field: "SA4_NAME_2021", type: "nominal", sort: {field: "opportunity_score", op: "max", order: "descending"} },
+              x: { field: "opportunity_score", type: "quantitative" },
+              tooltip: [
+                { field: "rank", title: "🏆 Rank", format: "" },
+                { field: "SA4_NAME_2021", title: "Region" },
+                { field: "opportunity_score", title: "Opportunity Score", format: ".1f" },
+                { field: "Median_tot_hhd_inc_weekly", title: "Weekly Income", format: "$," },
+                { field: "region_type", title: "Type" }
+              ]
+            }
+          }
+        ]
+      };
+    }
+
+    // Boxplot specification
+    function boxplotSpec(data) {
+      return {
+        $schema: "https://vega.github.io/schema/vega-lite/v5.json", 
+        width: "container",
+        height: 360, 
+        data: {values: data.map(d => ({region_type: d.region_type, opportunity_score: d.opportunity_score}))}, 
+        
+        layer: [
+          {
+            mark: {type: "boxplot", extent: "min-max", size: 50}, 
+            encoding: {
+              x: {
+                field: "region_type", 
+                type: "nominal", 
+                title: "Region Type", 
+                axis: {labelAngle: 0, labelFontSize: 10.5}
+              }, 
+              y: {
+                field: "opportunity_score", 
+                type: "quantitative", 
+                title: "Opportunity Score", 
+                scale: {domain: [15, 70]}, 
+                axis: {format: ".1f"}
+              }, 
+              color: {
+                field: "region_type", 
+                type: "nominal", 
+                title: "Region Type", 
+                scale: {
+                  domain: ["Metropolitan", "Regional City", "Rural"], 
+                  range: ["#6366f1", "#ec4899", "#14b8a6"]
+                }, 
+                legend: null
+              },
+              tooltip: [
+                { field: "region_type", title: "Region Type" },
+                { aggregate: "min", field: "opportunity_score", title: "Min", format: ".1f" },
+                { aggregate: "q1", field: "opportunity_score", title: "Q1", format: ".1f" },
+                { aggregate: "median", field: "opportunity_score", title: "Median", format: ".1f" },
+                { aggregate: "q3", field: "opportunity_score", title: "Q3", format: ".1f" },
+                { aggregate: "max", field: "opportunity_score", title: "Max", format: ".1f" }
+              ]
+            }
+          },
+          {
+            transform: [
+              { aggregate: [{ op: "mean", field: "opportunity_score", as: "meanY" }], groupby: ["region_type"] }
+            ],
+            mark: { type: "point", shape: "diamond", size: 80, filled: true, fill: "#fff", stroke: "#1f2937", strokeWidth: 1.5 },
+            encoding: {
+              x: { field: "region_type", type: "nominal" },
+              y: { field: "meanY", type: "quantitative" },
+              tooltip: [
+                { field: "region_type", title: "Region Type" },
+                { field: "meanY", title: "Mean", format: ".1f" }
+              ]
+            }
+          },
+          {
+            transform: [
+              { aggregate: [{ op: "mean", field: "opportunity_score", as: "meanY" }], groupby: ["region_type"] },
+              { calculate: "'Mean: ' + format(datum.meanY, '.1f')", as: "meanLabel" }
+            ],
+            mark: { type: "text", dy: -10, fontSize: 10, fontWeight: "bold", fill: "#1e293b" },
+            encoding: {
+              x: { field: "region_type", type: "nominal" },
+              y: { field: "meanY", type: "quantitative" },
+              text: { field: "meanLabel" }
+            }
+          }
+        ]
+      };
+    }
+
+    function updateStatsCards(data, filterType) {
+      const highest = data.reduce((max, d) => d.opportunity_score > max.opportunity_score ? d : max, data[0]);
+      const topIncome = data.reduce((max, d) => d.Median_tot_hhd_inc_weekly > max.Median_tot_hhd_inc_weekly ? d : max, data[0]);
+      const count = data.length;
+      const filterText = filterType === "All" ? "all categories" : filterType + " areas";
+      
+      document.getElementById("statsCards").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-icon icon-opportunity">🏆</div>
+          <div class="stat-label">Highest Opportunity</div>
+          <div class="stat-value">${highest.opportunity_score}</div>
+          <div class="stat-detail">${highest.SA4_NAME_2021}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-income">💰</div>
+          <div class="stat-label">Highest Income</div>
+          <div class="stat-value">$${topIncome.Median_tot_hhd_inc_weekly.toLocaleString()}</div>
+          <div class="stat-detail">${topIncome.SA4_NAME_2021}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-regions">🏘️</div>
+          <div class="stat-label">Regions Analyzed</div>
+          <div class="stat-value">${count}</div>
+          <div class="stat-detail">Across ${filterText}</div>
+        </div>
+      `;
+    }
+
+    function updateInsights(data, filterType) {
+  const sorted = [...data].sort((a, b) => b.opportunity_score - a.opportunity_score);
+  const highest = sorted[0];
+  const lowest = sorted[sorted.length - 1];
+  const top10 = sorted.slice(0, Math.min(10, sorted.length));
+  const avgScore = (data.reduce((sum, d) => sum + d.opportunity_score, 0) / data.length).toFixed(1);
+  const avgIncome = (data.reduce((sum, d) => sum + d.Median_tot_hhd_inc_weekly, 0) / data.length).toFixed(0);
+  const avgRent = (data.reduce((sum, d) => sum + d.rent_to_income_ratio, 0) / data.length).toFixed(1);
+  
+  const metroCount = data.filter(d => d.region_type === "Metropolitan").length;
+  const regionalCount = data.filter(d => d.region_type === "Regional City").length;
+  const ruralCount = data.filter(d => d.region_type === "Rural").length;
+  
+  // BAR CHART INSIGHT
+  if (filterType === "All") {
+    const metroInTop10 = top10.filter(d => d.region_type === "Metropolitan").length;
+    document.getElementById("barInsight").innerHTML = 
+      `<strong>Urban Dominance:</strong> Metropolitan regions occupy ${metroInTop10} of the top 10 positions, highlighting the concentration of economic opportunities in capital cities.`;
+  } else if (filterType === "Metropolitan") {
+    document.getElementById("barInsight").innerHTML = 
+      `<strong>Metropolitan Leaders:</strong> Among ${metroCount} metropolitan regions, ${highest.SA4_NAME_2021} leads with ${highest.opportunity_score}, average score ${avgScore}.`;
+  } else if (filterType === "Regional City") {
+    document.getElementById("barInsight").innerHTML = 
+      `<strong>Regional Performance:</strong> ${highest.SA4_NAME_2021} tops ${regionalCount} regional cities at ${highest.opportunity_score}, average ${avgScore}.`;
+  } else if (filterType === "Rural") {
+    document.getElementById("barInsight").innerHTML = 
+      `<strong>Rural Landscape:</strong> ${highest.SA4_NAME_2021} leads ${ruralCount} rural regions at ${highest.opportunity_score}, average ${avgScore}. Lower scores offset by affordable housing.`;
+  }
+  
+  // SCATTER PLOT INSIGHT
+  if (filterType === "All") {
+    document.getElementById("scatterInsight").innerHTML = 
+      `<strong>Affordability Trade-off:</strong> Higher income regions (avg $${avgIncome}/week) face elevated rent burdens (${avgRent}% avg). Economic opportunity comes with increased housing costs.`;
+  } else if (filterType === "Metropolitan") {
+    const maxIncome = Math.max(...data.map(d => d.Median_tot_hhd_inc_weekly));
+    document.getElementById("scatterInsight").innerHTML = 
+      `<strong>Metropolitan Premium:</strong> Metro areas show high incomes (avg $${avgIncome}/week, max $${maxIncome}) but higher rent burdens (${avgRent}% avg).`;
+  } else if (filterType === "Regional City") {
+    document.getElementById("scatterInsight").innerHTML = 
+      `<strong>Regional Balance:</strong> Regional cities show moderate incomes ($${avgIncome}/week avg) with ${avgRent}% rent ratio, balancing metro earnings and rural affordability.`;
+  } else if (filterType === "Rural") {
+    document.getElementById("scatterInsight").innerHTML = 
+      `<strong>Rural Affordability:</strong> Rural regions have lower incomes ($${avgIncome}/week) but better affordability (${avgRent}% rent ratio), creating better cost-of-living balance.`;
+  }
+  
+  // DISTRIBUTION INSIGHT
+  const minIncome = Math.min(...data.map(d => d.Median_tot_hhd_inc_weekly));
+  const maxIncome = Math.max(...data.map(d => d.Median_tot_hhd_inc_weekly));
+  
+  if (filterType === "All") {
+    document.getElementById("distributionInsight").innerHTML = 
+      `<strong>Income Disparity:</strong> Metropolitan areas show incomes in higher brackets ($2,000-$2,800), while rural regions cluster in lower ranges ($1,100-$1,400), reflecting structural economic differences.`;
+  } else if (filterType === "Metropolitan") {
+    document.getElementById("distributionInsight").innerHTML = 
+      `<strong>Metropolitan Distribution:</strong> Metro income range $${minIncome}-$${maxIncome}/week (avg $${avgIncome}), concentrated in higher brackets reflecting strong job markets.`;
+  } else if (filterType === "Regional City") {
+    document.getElementById("distributionInsight").innerHTML = 
+      `<strong>Regional Pattern:</strong> Regional cities show $${minIncome}-$${maxIncome}/week (avg $${avgIncome}), falling between metro and rural levels with mixed economies.`;
+  } else if (filterType === "Rural") {
+    document.getElementById("distributionInsight").innerHTML = 
+      `<strong>Rural Clustering:</strong> Rural incomes $${minIncome}-$${maxIncome}/week (avg $${avgIncome}) cluster in lower brackets. Tighter distribution suggests consistent earning potential.`;
+  }
+  
+  // BOXPLOT INSIGHT
+  if (filterType === "All") {
+    document.getElementById("boxplotInsight").innerHTML = 
+      `<strong>Statistical Summary:</strong> Metropolitan regions show highest median opportunity score and greatest variability. Rural areas show lower median but tighter clustering, suggesting consistent (lower) opportunity levels.`;
+  } else if (filterType === "Metropolitan") {
+    const range = (highest.opportunity_score - lowest.opportunity_score).toFixed(1);
+    document.getElementById("boxplotInsight").innerHTML = 
+      `<strong>Metropolitan Spread:</strong> Metro regions span ${range} points (${lowest.opportunity_score}-${highest.opportunity_score}), median ~${avgScore}. Wide range reflects diverse metro areas from small capitals to major hubs.`;
+  } else if (filterType === "Regional City") {
+    const range = (highest.opportunity_score - lowest.opportunity_score).toFixed(1);
+    document.getElementById("boxplotInsight").innerHTML = 
+      `<strong>Regional Variability:</strong> Regional cities range ${range} points (${lowest.opportunity_score}-${highest.opportunity_score}), median ${avgScore}. Variability reflects diverse economic bases.`;
+  } else if (filterType === "Rural") {
+    const range = (highest.opportunity_score - lowest.opportunity_score).toFixed(1);
+    document.getElementById("boxplotInsight").innerHTML = 
+      `<strong>Rural Consistency:</strong> Rural areas show ${range}-point range (${lowest.opportunity_score}-${highest.opportunity_score}), median ${avgScore}. Tighter clustering indicates uniform conditions.`;
+  }
+}
+
+    function render(filter = "All") {
+      const filtered = filter === "All" ? allData : allData.filter(d => d.region_type === filter);
+      updateStatsCards(filtered, filter);
+      updateInsights(filtered, filter);
+      vegaEmbed("#map", mapSpec(filtered), {renderer: "svg", actions: false}).catch(e => console.error("Map error:", e));
+      vegaEmbed("#bars", barsSpec(filtered), {renderer: "svg", actions: false}).catch(e => console.error("Bar error:", e));
+      vegaEmbed("#scatter", scatterSpec(filtered), {renderer: "svg", actions: false}).catch(e => console.error("Scatter error:", e));
+      vegaEmbed("#distribution", distributionSpec(filtered), {renderer: "svg", actions: false}).catch(e => console.error("Distribution error:", e));
+      vegaEmbed("#rankings", rankingsSpec(filtered), {renderer: "svg", actions: false}).catch(e => console.error("Rankings error:", e));
+      vegaEmbed("#boxplot", boxplotSpec(filtered), {renderer: "svg", actions: false}).catch(e => console.error("Boxplot error:", e));
+    }
+
+    render();
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        render(this.getAttribute('data-filter'));
+      });
+    });
+  </script>
+</body>
+</html>

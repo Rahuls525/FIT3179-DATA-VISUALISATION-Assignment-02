@@ -1,0 +1,130 @@
+{
+    "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+    "width": 800,
+    "height": 500,
+    "title": {
+      "text": "Economic Opportunity Across Australian Regions (2021)",
+      "subtitle": "Source: Australian Bureau of Statistics, Census 2021"
+    },
+    "projection": {
+      "type": "mercator",
+      "center": [133, -28],
+      "scale": 700
+    },
+    "layer": [
+      {
+        "data": {
+          "url": "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/7_others/oceans.topojson",
+          "format": {"type": "topojson", "feature": "oceans"}
+        },
+        "mark": {"type": "geoshape", "fill": "#dbeeff"}
+      },
+      {
+        "data": {
+          "url": "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/2_symbol_map/js/ne_110m_admin_0_countries.topojson",
+          "format": {"type": "topojson", "feature": "ne_110m_admin_0_countries"}
+        },
+        "transform": [
+          {"filter": "datum.properties.NAME == 'Australia'"}
+        ],
+        "mark": {"type": "geoshape", "fill": "#f0f0f0", "stroke": "#999"}
+      },
+      {
+        "data": {
+          "values": [
+            {"SA4_CODE_2021": 101, "SA4_NAME_2021": "Capital Region", "Median_tot_hhd_inc_weekly": 1544, "Median_rent_weekly": 320, "Median_mortgage_repay_monthly": 1733, "region_type": "Regional City", "opportunity_score": 34.7, "population_density": 32.37, "rent_to_income_ratio": 20.73, "mortgage_to_income_ratio": 25.92, "longitude": 149.46, "latitude": -35.84},
+            {"SA4_CODE_2021": 102, "SA4_NAME_2021": "Central Coast", "Median_tot_hhd_inc_weekly": 1507, "Median_rent_weekly": 400, "Median_mortgage_repay_monthly": 2000, "region_type": "Regional City", "opportunity_score": 25.3, "population_density": 46.82, "rent_to_income_ratio": 26.54, "mortgage_to_income_ratio": 30.65, "longitude": 151.34, "latitude": -33.43},
+            {"SA4_CODE_2021": 103, "SA4_NAME_2021": "Central West", "Median_tot_hhd_inc_weekly": 1434, "Median_rent_weekly": 290, "Median_mortgage_repay_monthly": 1517, "region_type": "Regional City", "opportunity_score": 35.2, "population_density": 28.45, "rent_to_income_ratio": 20.22, "mortgage_to_income_ratio": 24.43, "longitude": 148.6, "latitude": -33.42},
+            {"SA4_CODE_2021": 104, "SA4_NAME_2021": "Coffs Harbour - Grafton", "Median_tot_hhd_inc_weekly": 1254, "Median_rent_weekly": 350, "Median_mortgage_repay_monthly": 1595, "region_type": "Regional City", "opportunity_score": 28.1, "population_density": 25.18, "rent_to_income_ratio": 27.89, "mortgage_to_income_ratio": 29.34, "longitude": 153.11, "latitude": -30.3},
+            {"SA4_CODE_2021": 105, "SA4_NAME_2021": "Far West and Orana", "Median_tot_hhd_inc_weekly": 1377, "Median_rent_weekly": 250, "Median_mortgage_repay_monthly": 1300, "region_type": "Rural", "opportunity_score": 42.8, "population_density": 15.67, "rent_to_income_ratio": 18.15, "mortgage_to_income_ratio": 21.78, "longitude": 147.24, "latitude": -31.56},
+            {"SA4_CODE_2021": 106, "SA4_NAME_2021": "Hunter Valley exc Newcastle", "Median_tot_hhd_inc_weekly": 1557, "Median_rent_weekly": 350, "Median_mortgage_repay_monthly": 1733, "region_type": "Regional City", "opportunity_score": 38.9, "population_density": 34.52, "rent_to_income_ratio": 22.48, "mortgage_to_income_ratio": 25.67, "longitude": 151.25, "latitude": -32.75},
+            {"SA4_CODE_2021": 107, "SA4_NAME_2021": "Illawarra", "Median_tot_hhd_inc_weekly": 1684, "Median_rent_weekly": 400, "Median_mortgage_repay_monthly": 2167, "region_type": "Regional City", "opportunity_score": 32.1, "population_density": 48.91, "rent_to_income_ratio": 23.75, "mortgage_to_income_ratio": 29.65, "longitude": 150.9, "latitude": -34.42},
+            {"SA4_CODE_2021": 108, "SA4_NAME_2021": "Mid North Coast", "Median_tot_hhd_inc_weekly": 1132, "Median_rent_weekly": 330, "Median_mortgage_repay_monthly": 1521, "region_type": "Rural", "opportunity_score": 22.8, "population_density": 19.34, "rent_to_income_ratio": 29.15, "mortgage_to_income_ratio": 31.02, "longitude": 152.91, "latitude": -31.63},
+            {"SA4_CODE_2021": 109, "SA4_NAME_2021": "Murray", "Median_tot_hhd_inc_weekly": 1341, "Median_rent_weekly": 280, "Median_mortgage_repay_monthly": 1450, "region_type": "Rural", "opportunity_score": 36.7, "population_density": 22.15, "rent_to_income_ratio": 20.89, "mortgage_to_income_ratio": 24.98, "longitude": 146.9, "latitude": -35.84},
+            {"SA4_CODE_2021": 110, "SA4_NAME_2021": "New England and North West", "Median_tot_hhd_inc_weekly": 1298, "Median_rent_weekly": 280, "Median_mortgage_repay_monthly": 1400, "region_type": "Rural", "opportunity_score": 35.4, "population_density": 18.76, "rent_to_income_ratio": 21.57, "mortgage_to_income_ratio": 24.89, "longitude": 151.65, "latitude": -30.52},
+            {"SA4_CODE_2021": 111, "SA4_NAME_2021": "Newcastle and Lake Macquarie", "Median_tot_hhd_inc_weekly": 1598, "Median_rent_weekly": 380, "Median_mortgage_repay_monthly": 1950, "region_type": "Regional City", "opportunity_score": 31.8, "population_density": 52.34, "rent_to_income_ratio": 23.78, "mortgage_to_income_ratio": 28.15, "longitude": 151.78, "latitude": -32.93},
+            {"SA4_CODE_2021": 112, "SA4_NAME_2021": "Richmond - Tweed", "Median_tot_hhd_inc_weekly": 1289, "Median_rent_weekly": 400, "Median_mortgage_repay_monthly": 1750, "region_type": "Regional City", "opportunity_score": 21.9, "population_density": 31.67, "rent_to_income_ratio": 31.04, "mortgage_to_income_ratio": 31.34, "longitude": 153.55, "latitude": -28.52},
+            {"SA4_CODE_2021": 113, "SA4_NAME_2021": "Riverina", "Median_tot_hhd_inc_weekly": 1378, "Median_rent_weekly": 280, "Median_mortgage_repay_monthly": 1350, "region_type": "Rural", "opportunity_score": 39.2, "population_density": 20.45, "rent_to_income_ratio": 20.32, "mortgage_to_income_ratio": 22.62, "longitude": 146.02, "latitude": -34.7},
+            {"SA4_CODE_2021": 114, "SA4_NAME_2021": "Southern Highlands and Shoalhaven", "Median_tot_hhd_inc_weekly": 1489, "Median_rent_weekly": 380, "Median_mortgage_repay_monthly": 1867, "region_type": "Regional City", "opportunity_score": 28.7, "population_density": 29.78, "rent_to_income_ratio": 25.52, "mortgage_to_income_ratio": 28.94, "longitude": 150.32, "latitude": -34.74},
+            {"SA4_CODE_2021": 115, "SA4_NAME_2021": "Sydney - Baulkham Hills and Hawkesbury", "Median_tot_hhd_inc_weekly": 2134, "Median_rent_weekly": 550, "Median_mortgage_repay_monthly": 2800, "region_type": "Metropolitan", "opportunity_score": 45.8, "population_density": 89.34, "rent_to_income_ratio": 25.77, "mortgage_to_income_ratio": 30.28, "longitude": 150.9, "latitude": -33.7},
+            {"SA4_CODE_2021": 116, "SA4_NAME_2021": "Sydney - Blacktown", "Median_tot_hhd_inc_weekly": 1789, "Median_rent_weekly": 480, "Median_mortgage_repay_monthly": 2400, "region_type": "Metropolitan", "opportunity_score": 38.2, "population_density": 95.67, "rent_to_income_ratio": 26.83, "mortgage_to_income_ratio": 30.98, "longitude": 150.9, "latitude": -33.8},
+            {"SA4_CODE_2021": 117, "SA4_NAME_2021": "Sydney - City and Inner South", "Median_tot_hhd_inc_weekly": 2456, "Median_rent_weekly": 650, "Median_mortgage_repay_monthly": 3200, "region_type": "Metropolitan", "opportunity_score": 52.1, "population_density": 156.78, "rent_to_income_ratio": 26.47, "mortgage_to_income_ratio": 30.08, "longitude": 151.2, "latitude": -33.85},
+            {"SA4_CODE_2021": 118, "SA4_NAME_2021": "Sydney - Eastern Suburbs", "Median_tot_hhd_inc_weekly": 2789, "Median_rent_weekly": 750, "Median_mortgage_repay_monthly": 3600, "region_type": "Metropolitan", "opportunity_score": 58.3, "population_density": 134.56, "rent_to_income_ratio": 26.89, "mortgage_to_income_ratio": 29.83, "longitude": 151.25, "latitude": -33.9},
+            {"SA4_CODE_2021": 119, "SA4_NAME_2021": "Sydney - Inner South West", "Median_tot_hhd_inc_weekly": 1956, "Median_rent_weekly": 520, "Median_mortgage_repay_monthly": 2650, "region_type": "Metropolitan", "opportunity_score": 42.7, "population_density": 112.34, "rent_to_income_ratio": 26.59, "mortgage_to_income_ratio": 31.25, "longitude": 151.1, "latitude": -33.95},
+            {"SA4_CODE_2021": 120, "SA4_NAME_2021": "Sydney - Inner West", "Median_tot_hhd_inc_weekly": 2234, "Median_rent_weekly": 580, "Median_mortgage_repay_monthly": 2900, "region_type": "Metropolitan", "opportunity_score": 47.9, "population_density": 128.67, "rent_to_income_ratio": 25.96, "mortgage_to_income_ratio": 29.98, "longitude": 151.15, "latitude": -33.88},
+            {"SA4_CODE_2021": 201, "SA4_NAME_2021": "Melbourne - Inner", "Median_tot_hhd_inc_weekly": 2345, "Median_rent_weekly": 620, "Median_mortgage_repay_monthly": 3100, "region_type": "Metropolitan", "opportunity_score": 51.2, "population_density": 145.23, "rent_to_income_ratio": 26.43, "mortgage_to_income_ratio": 30.52, "longitude": 144.96, "latitude": -37.81},
+            {"SA4_CODE_2021": 202, "SA4_NAME_2021": "Melbourne - Inner East", "Median_tot_hhd_inc_weekly": 2567, "Median_rent_weekly": 680, "Median_mortgage_repay_monthly": 3300, "region_type": "Metropolitan", "opportunity_score": 54.8, "population_density": 134.78, "rent_to_income_ratio": 26.49, "mortgage_to_income_ratio": 29.67, "longitude": 145.1, "latitude": -37.85},
+            {"SA4_CODE_2021": 203, "SA4_NAME_2021": "Melbourne - Inner South", "Median_tot_hhd_inc_weekly": 2789, "Median_rent_weekly": 750, "Median_mortgage_repay_monthly": 3500, "region_type": "Metropolitan", "opportunity_score": 58.9, "population_density": 156.34, "rent_to_income_ratio": 26.89, "mortgage_to_income_ratio": 28.98, "longitude": 144.98, "latitude": -37.9},
+            {"SA4_CODE_2021": 301, "SA4_NAME_2021": "Brisbane - Inner City", "Median_tot_hhd_inc_weekly": 2134, "Median_rent_weekly": 550, "Median_mortgage_repay_monthly": 2800, "region_type": "Metropolitan", "opportunity_score": 48.7, "population_density": 98.67, "rent_to_income_ratio": 25.77, "mortgage_to_income_ratio": 30.28, "longitude": 153.03, "latitude": -27.47},
+            {"SA4_CODE_2021": 302, "SA4_NAME_2021": "Brisbane - North", "Median_tot_hhd_inc_weekly": 1987, "Median_rent_weekly": 520, "Median_mortgage_repay_monthly": 2650, "region_type": "Metropolitan", "opportunity_score": 44.3, "population_density": 87.45, "rent_to_income_ratio": 26.17, "mortgage_to_income_ratio": 30.82, "longitude": 153.03, "latitude": -27.38},
+            {"SA4_CODE_2021": 303, "SA4_NAME_2021": "Gold Coast", "Median_tot_hhd_inc_weekly": 1756, "Median_rent_weekly": 480, "Median_mortgage_repay_monthly": 2400, "region_type": "Regional City", "opportunity_score": 36.8, "population_density": 67.89, "rent_to_income_ratio": 27.33, "mortgage_to_income_ratio": 31.56, "longitude": 153.43, "latitude": -28.02},
+            {"SA4_CODE_2021": 304, "SA4_NAME_2021": "Sunshine Coast", "Median_tot_hhd_inc_weekly": 1598, "Median_rent_weekly": 450, "Median_mortgage_repay_monthly": 2200, "region_type": "Regional City", "opportunity_score": 32.1, "population_density": 54.23, "rent_to_income_ratio": 28.16, "mortgage_to_income_ratio": 31.79, "longitude": 153.07, "latitude": -26.65},
+            {"SA4_CODE_2021": 401, "SA4_NAME_2021": "Perth - Inner", "Median_tot_hhd_inc_weekly": 2023, "Median_rent_weekly": 480, "Median_mortgage_repay_monthly": 2500, "region_type": "Metropolitan", "opportunity_score": 47.2, "population_density": 76.45, "rent_to_income_ratio": 23.73, "mortgage_to_income_ratio": 28.56, "longitude": 115.86, "latitude": -31.95},
+            {"SA4_CODE_2021": 402, "SA4_NAME_2021": "Perth - North East", "Median_tot_hhd_inc_weekly": 1834, "Median_rent_weekly": 420, "Median_mortgage_repay_monthly": 2200, "region_type": "Metropolitan", "opportunity_score": 42.6, "population_density": 65.78, "rent_to_income_ratio": 22.9, "mortgage_to_income_ratio": 27.67, "longitude": 115.9, "latitude": -31.85},
+            {"SA4_CODE_2021": 501, "SA4_NAME_2021": "Adelaide - Central and Hills", "Median_tot_hhd_inc_weekly": 1823, "Median_rent_weekly": 380, "Median_mortgage_repay_monthly": 2000, "region_type": "Metropolitan", "opportunity_score": 45.8, "population_density": 58.67, "rent_to_income_ratio": 20.85, "mortgage_to_income_ratio": 25.33, "longitude": 138.6, "latitude": -34.93},
+            {"SA4_CODE_2021": 502, "SA4_NAME_2021": "Adelaide - North", "Median_tot_hhd_inc_weekly": 1634, "Median_rent_weekly": 350, "Median_mortgage_repay_monthly": 1850, "region_type": "Metropolitan", "opportunity_score": 41.2, "population_density": 52.34, "rent_to_income_ratio": 21.42, "mortgage_to_income_ratio": 26.15, "longitude": 138.6, "latitude": -34.73},
+            {"SA4_CODE_2021": 601, "SA4_NAME_2021": "Hobart", "Median_tot_hhd_inc_weekly": 1567, "Median_rent_weekly": 380, "Median_mortgage_repay_monthly": 1950, "region_type": "Regional City", "opportunity_score": 35.4, "population_density": 45.67, "rent_to_income_ratio": 24.25, "mortgage_to_income_ratio": 28.74, "longitude": 147.33, "latitude": -42.88},
+            {"SA4_CODE_2021": 701, "SA4_NAME_2021": "Darwin", "Median_tot_hhd_inc_weekly": 1923, "Median_rent_weekly": 520, "Median_mortgage_repay_monthly": 2600, "region_type": "Regional City", "opportunity_score": 38.9, "population_density": 34.56, "rent_to_income_ratio": 27.05, "mortgage_to_income_ratio": 31.23, "longitude": 130.84, "latitude": -12.46},
+            {"SA4_CODE_2021": 801, "SA4_NAME_2021": "Australian Capital Territory", "Median_tot_hhd_inc_weekly": 2578, "Median_rent_weekly": 580, "Median_mortgage_repay_monthly": 2900, "region_type": "Metropolitan", "opportunity_score": 62.8, "population_density": 78.23, "rent_to_income_ratio": 22.5, "mortgage_to_income_ratio": 25.98, "longitude": 149.13, "latitude": -35.28}
+          ]
+        },
+        "mark": {
+          "type": "circle",
+          "stroke": "black",
+          "strokeWidth": 0.5,
+          "opacity": 0.8
+        },
+        "encoding": {
+          "longitude": {"field": "longitude", "type": "quantitative"},
+          "latitude": {"field": "latitude", "type": "quantitative"},
+          "size": {
+            "field": "Median_tot_hhd_inc_weekly",
+            "type": "quantitative",
+            "title": "Weekly Household Income ($)",
+            "scale": {"range": [50, 1000]}
+          },
+          "color": {
+            "field": "opportunity_score",
+            "type": "quantitative",
+            "scale": {"scheme": "viridis"},
+            "title": "Opportunity Score"
+          },
+          "tooltip": [
+            {"field": "SA4_NAME_2021", "type": "nominal", "title": "Region"},
+            {
+              "field": "Median_tot_hhd_inc_weekly",
+              "type": "quantitative",
+              "title": "Weekly Income ($)",
+              "format": "$,"
+            },
+            {
+              "field": "opportunity_score",
+              "type": "quantitative",
+              "title": "Opportunity Score",
+              "format": ".1f"
+            },
+            {"field": "region_type", "type": "nominal", "title": "Region Type"}
+          ]
+        }
+      },
+      {
+        "data": {
+          "values": [{"city": "Sydney", "lat": -33.85, "lon": 151.2}]
+        },
+        "mark": {
+          "type": "text",
+          "text": "Major Cities",
+          "align": "left",
+          "dx": 10,
+          "dy": -10,
+          "fontSize": 12,
+          "fontStyle": "italic",
+          "color": "black"
+        },
+        "encoding": {
+          "longitude": {"field": "lon", "type": "quantitative"},
+          "latitude": {"field": "lat", "type": "quantitative"}
+        }
+      }
+    ]
+  }

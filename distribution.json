@@ -1,0 +1,88 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": "container",
+  "height": 450,
+  "title": {
+    "text": "Income Distribution Across Region Types",
+    "subtitle": "Histogram showing frequency of income levels by region classification",
+    "fontSize": 18,
+    "subtitleFontSize": 13
+  },
+  "config": {
+    "view": {"stroke": null},
+    "font": "Inter, sans-serif",
+    "axis": {
+      "labelFont": "Inter, sans-serif",
+      "titleFont": "Inter, sans-serif"
+    }
+  },
+  "data": {
+    "values": [
+      {"SA4_NAME_2021":"Capital Region","Median_tot_hhd_inc_weekly":1544,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Central Coast","Median_tot_hhd_inc_weekly":1507,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Central West","Median_tot_hhd_inc_weekly":1434,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Coffs Harbour - Grafton","Median_tot_hhd_inc_weekly":1254,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Far West and Orana","Median_tot_hhd_inc_weekly":1377,"region_type":"Rural"},
+      {"SA4_NAME_2021":"Hunter Valley exc Newcastle","Median_tot_hhd_inc_weekly":1557,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Illawarra","Median_tot_hhd_inc_weekly":1684,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Mid North Coast","Median_tot_hhd_inc_weekly":1132,"region_type":"Rural"},
+      {"SA4_NAME_2021":"Murray","Median_tot_hhd_inc_weekly":1341,"region_type":"Rural"},
+      {"SA4_NAME_2021":"New England and North West","Median_tot_hhd_inc_weekly":1298,"region_type":"Rural"},
+      {"SA4_NAME_2021":"Newcastle and Lake Macquarie","Median_tot_hhd_inc_weekly":1598,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Richmond - Tweed","Median_tot_hhd_inc_weekly":1289,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Riverina","Median_tot_hhd_inc_weekly":1378,"region_type":"Rural"},
+      {"SA4_NAME_2021":"Southern Highlands and Shoalhaven","Median_tot_hhd_inc_weekly":1489,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Sydney - Baulkham Hills and Hawkesbury","Median_tot_hhd_inc_weekly":2134,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Sydney - Blacktown","Median_tot_hhd_inc_weekly":1789,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Sydney - City and Inner South","Median_tot_hhd_inc_weekly":2456,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Sydney - Eastern Suburbs","Median_tot_hhd_inc_weekly":2789,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Sydney - Inner South West","Median_tot_hhd_inc_weekly":1956,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Sydney - Inner West","Median_tot_hhd_inc_weekly":2234,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Melbourne - Inner","Median_tot_hhd_inc_weekly":2345,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Melbourne - Inner East","Median_tot_hhd_inc_weekly":2567,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Melbourne - Inner South","Median_tot_hhd_inc_weekly":2789,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Brisbane - Inner City","Median_tot_hhd_inc_weekly":2134,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Brisbane - North","Median_tot_hhd_inc_weekly":1987,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Gold Coast","Median_tot_hhd_inc_weekly":1756,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Sunshine Coast","Median_tot_hhd_inc_weekly":1598,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Perth - Inner","Median_tot_hhd_inc_weekly":2023,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Perth - North East","Median_tot_hhd_inc_weekly":1834,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Adelaide - Central and Hills","Median_tot_hhd_inc_weekly":1823,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Adelaide - North","Median_tot_hhd_inc_weekly":1634,"region_type":"Metropolitan"},
+      {"SA4_NAME_2021":"Hobart","Median_tot_hhd_inc_weekly":1567,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Darwin","Median_tot_hhd_inc_weekly":1923,"region_type":"Regional City"},
+      {"SA4_NAME_2021":"Australian Capital Territory","Median_tot_hhd_inc_weekly":2578,"region_type":"Metropolitan"}
+    ]
+  },
+  "mark": {
+    "type": "bar",
+    "opacity": 0.8
+  },
+  "encoding": {
+    "x": {
+      "field": "Median_tot_hhd_inc_weekly",
+      "type": "quantitative",
+      "bin": {"step": 200},
+      "title": "Weekly Household Income ($)",
+      "axis": {"format": "$,"}
+    },
+    "y": {
+      "aggregate": "count",
+      "type": "quantitative",
+      "title": "Number of Regions"
+    },
+    "color": {
+      "field": "region_type",
+      "type": "nominal",
+      "title": "Region Type",
+      "scale": {
+        "domain": ["Metropolitan", "Regional City", "Rural"],
+        "range": ["#667eea", "#f5576c", "#4facfe"]
+      }
+    },
+    "tooltip": [
+      {"field": "region_type", "title": "Region Type"},
+      {"aggregate": "count", "title": "Count of Regions"}
+    ]
+  }
+}

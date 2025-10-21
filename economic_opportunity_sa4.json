@@ -1,0 +1,127 @@
+{
+    "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+    "width": 900,
+    "height": 600,
+    "title": {
+      "text": "Economic Opportunity Across Australian Regions (2021)",
+      "subtitle": "Source: ABS Census 2021 | Visualization by Rahul Sahni",
+      "anchor": "start",
+      "fontSize": 18,
+      "subtitleFontSize": 13
+    },
+  
+    "projection": { "type": "mercator", "center": [133, -28], "scale": 1100 },
+  
+    "params": [
+      {
+        "name": "regionFilter",
+        "value": "All",
+        "bind": {
+          "input": "select",
+          "name": "Filter by Region Type: ",
+          "options": ["All", "Metropolitan", "Regional City", "Rural"]
+        }
+      }
+    ],
+  
+    "layer": [
+      {
+        "data": {
+          "url": "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/7_others/oceans.topojson",
+          "format": { "type": "topojson", "feature": "oceans" }
+        },
+        "mark": { "type": "geoshape", "fill": "#e8f4f8" }
+      },
+      {
+        "data": {
+          "url": "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/2_symbol_map/js/ne_110m_admin_0_countries.topojson",
+          "format": { "type": "topojson", "feature": "ne_110m_admin_0_countries" }
+        },
+        "transform": [{ "filter": "datum.properties.NAME == 'Australia'" }],
+        "mark": {
+          "type": "geoshape",
+          "fill": "#f7f7f7",
+          "stroke": "#bdbdbd",
+          "strokeWidth": 0.8
+        }
+      },
+      {
+        "data": {
+          "url": "sa4_boundaries (1).json",
+          "format": { "type": "json", "property": "features" }
+        },
+        "transform": [
+          { "calculate": "datum.properties.SA4_CODE21", "as": "SA4_CODE21" },
+          {
+            "lookup": "SA4_CODE21",
+            "from": {
+              "data": { "url": "economic_opportunity_sa4_named.csv" },
+              "key": "SA4_CODE_2021",
+              "fields": [
+                "SA4_CODE_2021",
+                "SA4_NAME_2021",
+                "Median_tot_hhd_inc_weekly",
+                "opportunity_score",
+                "region_type",
+                "rent_to_income_ratio"
+              ]
+            }
+          },
+          {
+            "filter": "regionFilter == 'All' || datum.region_type == regionFilter"
+          }
+        ],
+        "mark": {
+          "type": "geoshape",
+          "stroke": "#ffffff",
+          "strokeWidth": 0.5
+        },
+        "encoding": {
+          "color": {
+            "field": "opportunity_score",
+            "type": "quantitative",
+            "title": "Opportunity Score",
+            "scale": { "scheme": "viridis" }
+          },
+          "opacity": {
+            "condition": {
+              "test": "!isValid(datum.opportunity_score) || isNaN(datum.opportunity_score)",
+              "value": 0.18
+            },
+            "value": 0.95
+          },
+          "tooltip": [
+            { "field": "SA4_NAME_2021", "title": "Region" },
+            {
+              "field": "opportunity_score",
+              "title": "Opportunity Score",
+              "type": "quantitative",
+              "format": ".1f"
+            },
+            {
+              "field": "Median_tot_hhd_inc_weekly",
+              "title": "Weekly Income ($)",
+              "type": "quantitative",
+              "format": "$,"
+            },
+            {
+              "field": "rent_to_income_ratio",
+              "title": "Rent/Income (%)",
+              "type": "quantitative",
+              "format": ".1f"
+            },
+            { "field": "region_type", "title": "Region Type" },
+            { "field": "SA4_CODE21", "title": "SA4 Code" }
+          ]
+        }
+      },
+      {
+        "data": { "graticule": { "step": [10, 10] } },
+        "mark": { "type": "geoshape", "stroke": "#cfd8dc", "strokeWidth": 0.5, "fill": null, "opacity": 0.5 }
+      }
+    ],
+    "config": {
+      "legend": { "orient": "right" },
+      "view": { "stroke": null }
+    }
+  }

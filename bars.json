@@ -1,0 +1,138 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": "container",
+  "height": 450,
+  "title": {
+    "text": "Top 10 Regions by Economic Opportunity Score",
+    "subtitle": "Click bars to select and compare • Color indicates region type",
+    "fontSize": 18,
+    "subtitleFontSize": 13
+  },
+  "config": {
+    "view": {"stroke": null},
+    "font": "Inter, sans-serif",
+    "axis": {
+      "labelFont": "Inter, sans-serif",
+      "titleFont": "Inter, sans-serif"
+    }
+  },
+  "data": {
+    "values": [
+      {"SA4_NAME_2021": "Australian Capital Territory", "opportunity_score": 62.8, "region_type": "Metropolitan", "Median_tot_hhd_inc_weekly": 2578, "rank": 1},
+      {"SA4_NAME_2021": "Melbourne - Inner South", "opportunity_score": 58.9, "region_type": "Metropolitan", "Median_tot_hhd_inc_weekly": 2789, "rank": 2},
+      {"SA4_NAME_2021": "Sydney - Eastern Suburbs", "opportunity_score": 58.3, "region_type": "Metropolitan", "Median_tot_hhd_inc_weekly": 2789, "rank": 3},
+      {"SA4_NAME_2021": "Melbourne - Inner East", "opportunity_score": 54.8, "region_type": "Metropolitan", "Median_tot_hhd_inc_weekly": 2567, "rank": 4},
+      {"SA4_NAME_2021": "Sydney - City and Inner South", "opportunity_score": 52.1, "region_type": "Metropolitan", "Median_tot_hhd_inc_weekly": 2456, "rank": 5},
+      {"SA4_NAME_2021": "Melbourne - Inner", "opportunity_score": 51.2, "region_type": "Metropolitan", "Median_tot_hhd_inc_weekly": 2345, "rank": 6},
+      {"SA4_NAME_2021": "Brisbane - Inner City", "opportunity_score": 48.7, "region_type": "Metropolitan", "Median_tot_hhd_inc_weekly": 2134, "rank": 7},
+      {"SA4_NAME_2021": "Sydney - Inner West", "opportunity_score": 47.9, "region_type": "Metropolitan", "Median_tot_hhd_inc_weekly": 2234, "rank": 8},
+      {"SA4_NAME_2021": "Perth - Inner", "opportunity_score": 47.2, "region_type": "Metropolitan", "Median_tot_hhd_inc_weekly": 2023, "rank": 9},
+      {"SA4_NAME_2021": "Sydney - Baulkham Hills and Hawkesbury", "opportunity_score": 45.8, "region_type": "Metropolitan", "Median_tot_hhd_inc_weekly": 2134, "rank": 10}
+    ]
+  },
+  "params": [
+    {
+      "name": "hover",
+      "select": {"type": "point", "on": "mouseover", "clear": "mouseout"}
+    },
+    {
+      "name": "select",
+      "select": {"type": "point", "toggle": true}
+    }
+  ],
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "cornerRadiusEnd": 4,
+        "cursor": "pointer"
+      },
+      "encoding": {
+        "y": {
+          "field": "SA4_NAME_2021",
+          "type": "nominal",
+          "sort": "-x",
+          "title": "Region",
+          "axis": {
+            "labelLimit": 300,
+            "labelFontSize": 11
+          }
+        },
+        "x": {
+          "field": "opportunity_score",
+          "type": "quantitative",
+          "title": "Opportunity Score",
+          "scale": {"domain": [0, 70]},
+          "axis": {"format": ".1f"}
+        },
+        "color": {
+          "field": "region_type",
+          "type": "nominal",
+          "title": "Region Type",
+          "scale": {
+            "domain": ["Metropolitan", "Regional City", "Rural"],
+            "range": ["#667eea", "#f5576c", "#4facfe"]
+          }
+        },
+        "opacity": {
+          "condition": [
+            {"param": "select", "value": 1},
+            {"param": "hover", "value": 0.9}
+          ],
+          "value": 0.7
+        },
+        "strokeWidth": {
+          "condition": [
+            {"param": "select", "value": 3},
+            {"param": "hover", "value": 2}
+          ],
+          "value": 0
+        },
+        "stroke": {
+          "condition": [
+            {"param": "select", "value": "#1e293b"},
+            {"param": "hover", "value": "#64748b"}
+          ],
+          "value": null
+        },
+        "tooltip": [
+          {"field": "rank", "title": "Rank"},
+          {"field": "SA4_NAME_2021", "title": "Region"},
+          {"field": "opportunity_score", "title": "Opportunity Score", "format": ".1f"},
+          {"field": "Median_tot_hhd_inc_weekly", "title": "Weekly Income", "format": "$,"},
+          {"field": "region_type", "title": "Type"}
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 5,
+        "fontWeight": "bold",
+        "fontSize": 12,
+        "color": "#1e293b"
+      },
+      "encoding": {
+        "y": {
+          "field": "SA4_NAME_2021",
+          "type": "nominal",
+          "sort": "-x"
+        },
+        "x": {
+          "field": "opportunity_score",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "opportunity_score",
+          "type": "quantitative",
+          "format": ".1f"
+        },
+        "opacity": {
+          "condition": {"param": "select", "value": 1},
+          "value": 0
+        }
+      }
+    }
+  ]
+}
